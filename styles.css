@@ -1467,16 +1467,16 @@ button {
 .pin-bubble {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--forest-main);
   color: #fff;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(24, 58, 38, 0.35);
+  box-shadow: 0 5px 14px rgba(24, 58, 38, 0.35);
   border: 2px solid #fff;
   transform: translate(-50%, -100%);
 }

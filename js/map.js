@@ -118,15 +118,19 @@ window.EcologyApp.boot("map", (store) => {
     const bounds = [];
     store.locations.forEach((loc) => {
       const stats = getLocationStats(store, loc.id);
+      const shortName = loc.name.split("（")[0];
       const pinIcon = L.divIcon({
         className: "custom-map-pin",
-        html: `<div class="pin-bubble"><span>🚩 ${esc(loc.name)}</span><span class="pin-count">${stats.speciesCount}種</span></div>`,
+        html: `<div class="pin-bubble"><span>🚩 ${esc(shortName)}</span><span class="pin-count">${stats.speciesCount}種</span></div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
-        popupAnchor: [0, -42]
+        popupAnchor: [0, -38]
       });
 
-      const marker = L.marker([loc.lat, loc.lng], { icon: pinIcon }).addTo(mapInstance);
+      const marker = L.marker([loc.lat, loc.lng], {
+        icon: pinIcon,
+        riseOnHover: true
+      }).addTo(mapInstance);
       marker.bindPopup(
         `<div style="font-family:'Noto Sans TC',sans-serif; min-width:200px; line-height:1.55;">
           <strong style="font-size:15px; color:#1E442F;">${esc(loc.name)}</strong><br/>
@@ -151,8 +155,8 @@ window.EcologyApp.boot("map", (store) => {
 
     if (bounds.length > 1 && !requestedLoc) {
       mapInstance.fitBounds(bounds, {
-        paddingTopLeft: [110, 70],
-        paddingBottomRight: [140, 70]
+        paddingTopLeft: [65, 55],
+        paddingBottomRight: [80, 55]
       });
     }
   }
