@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小自然探險手帳｜每月生態課觀察誌</title>
+  <meta name="description" content="親子與師生共讀的每月戶外生態課紀錄網站：每次上課獨立相簿、跨課程生物收集統整與探險足跡地圖。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Hero Section: Field Journal Cover -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="journal-pill">
+            <span class="dot"></span>
+            <span id="hero-badge">親子・師生自然觀察誌</span>
+          </div>
+          <h1 class="hero-title" id="hero-title">小小自然探險手帳</h1>
+          <p class="hero-subtitle" id="hero-subtitle"></p>
+          <p class="hero-desc" id="hero-desc"></p>
+
+          <div class="kpi-stamps" id="kpi-stamps"></div>
+
+          <div class="hero-actions">
+            <a href="lessons.html" class="btn btn-primary">📅 選擇課程看照片</a>
+            <a href="collection.html" class="btn btn-secondary">📊 生物收集統整</a>
+          </div>
+        </div>
+
+        <div class="hero-collage" id="hero-collage" aria-label="精選自然發現拍立得"></div>
+      </div>
+    </section>
+
+    <!-- 3 Main Section Portals -->
+    <section class="journal-section section-tinted">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-kicker">EXPLORE THE JOURNAL</div>
+          <h2 class="section-title">翻開我們的自然觀察單元</h2>
+          <p class="section-lead">我們把每次上課的獨立相簿、跨課程收集統計表與探險地圖分開整理，逛起來更輕鬆清爽！</p>
+        </div>
+        <div class="portal-grid" id="portal-cards"></div>
+      </div>
+    </section>
+
+    <!-- Latest Class Spotlight -->
+    <section class="journal-section">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-kicker">LATEST EXPEDITION</div>
+          <h2 class="section-title">最新一次生態課紀錄</h2>
+          <p class="section-lead">點選下方照片可立即放大欣賞，或進入「課程與相簿」瀏覽該堂課的完整照片牆與所有細節。</p>
+        </div>
+        <div id="latest-lesson-spotlight"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="data/site-config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

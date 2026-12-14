@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生物收集統整｜小小自然探險手帳</title>
+  <meta name="description" content="跨課程自動統整所有收集到的生物：分類長條圖、原生／特有／外來種統計、圖鑑卡片與可排序統計總表。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="section-kicker">COLLECTION &amp; STATISTICS</div>
+        <h1 class="page-title">📊 生物收集統整與圖鑑</h1>
+        <p class="section-lead">這裡自動彙整歷次生態課遇見的所有生物。可依分類、原／外來狀態、地點或場次篩選，並在圖鑑卡片與統計總表間自由切換。</p>
+        <div class="kpi-stamps page-kpis" id="collection-kpis"></div>
+      </div>
+    </section>
+
+    <section class="journal-section" style="padding-top: 28px;">
+      <div class="container">
+        <!-- Overview Dashboard -->
+        <div class="dashboard-grid">
+          <div class="journal-card dashboard-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">📈 生物分類收集統計</h2>
+              <span class="panel-hint">點擊長條可篩選分類</span>
+            </div>
+            <div class="category-bars" id="category-bars"></div>
+          </div>
+
+          <div class="journal-card dashboard-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">🌏 原生、特有與外來種分布</h2>
+              <span class="panel-hint">點擊標籤篩選狀態</span>
+            </div>
+            <div class="origin-summary" id="origin-summary"></div>
+            <div class="dashboard-callout">
+              <span class="callout-icon">🧭</span>
+              <p>每次戶外課都會紀錄物種的「身世」，帶孩子認識珍貴的<strong>台灣特有種</strong>，也學習辨認影響本土環境的<strong>外來入侵種</strong>。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & View Switcher Toolbar -->
+        <div class="toolbar journal-card">
+          <div class="filter-pills" id="category-filter-pills" role="tablist" aria-label="生物分類篩選"></div>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔎</span>
+              <input
+                type="search"
+                id="species-search"
+                placeholder="搜尋中文名、學名或關鍵字（如：蝌蚪、特有種、蜘蛛）..."
+                aria-label="搜尋生物"
+              />
+            </div>
+
+            <select id="origin-filter" class="select-control" aria-label="依原外來狀態篩選">
+              <option value="all">全部物種狀態</option>
+              <option value="endemic">⭐ 台灣特有種</option>
+              <option value="native">🌱 台灣原生種</option>
+              <option value="invasive">⚠️ 外來入侵種</option>
+              <option value="cultivated">🪴 栽培種</option>
+            </select>
+
+            <select id="location-filter" class="select-control" aria-label="依發現地點篩選">
+              <option value="all">全部探險地點</option>
+            </select>
+
+            <select id="lesson-filter" class="select-control" aria-label="依上課場次篩選">
+              <option value="all">全部上課場次</option>
+            </select>
+
+            <div class="view-switcher" role="group" aria-label="切換檢視模式">
+              <button type="button" class="view-btn active" data-view="cards" aria-pressed="true">
+                🃏 圖鑑卡片
+              </button>
+              <button type="button" class="view-btn" data-view="table" aria-pressed="false">
+                📋 統計總表
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-status-bar">
+            <span id="filter-count-text">顯示全部物種</span>
+            <button type="button" id="reset-filters-btn" class="link-btn hidden">清除篩選條件</button>
+          </div>
+        </div>
+
+        <!-- Cards View -->
+        <div id="species-cards-view" class="species-grid"></div>
+
+        <!-- Table View -->
+        <div id="species-table-view" class="table-wrapper journal-card hidden">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>照片</th>
+                <th class="sortable" data-sort="name">生物名稱 ↕</th>
+                <th class="sortable" data-sort="category">分類 ↕</th>
+                <th class="sortable" data-sort="origin">物種狀態 ↕</th>
+                <th>保育／生態備註</th>
+                <th class="sortable" data-sort="firstDate">首次發現 ↕</th>
+                <th>發現地點</th>
+                <th class="sortable num-col" data-sort="sightingCount">觀察次數 ↕</th>
+                <th class="sortable num-col" data-sort="photoCount">照片數 ↕</th>
+              </tr>
+            </thead>
+            <tbody id="species-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="species-empty-state" class="empty-state journal-card hidden">
+          <div class="empty-emoji">🔍</div>
+          <h3>找不到符合條件的生物紀錄</h3>
+          <p>試試換個關鍵字，或是點一下「清除篩選條件」看看全部已收集的生物吧！</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="data/site-config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/collection.js"></script>
+</body>
+</html>

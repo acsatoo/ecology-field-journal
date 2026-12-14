@@ -1,0 +1,93 @@
+/**
+ * 小小自然探險手帳 — 全站設定檔
+ *
+ * 未來新增課程時：
+ * 1. 在 data/lessons/ 底下建立新的課程檔（例如 2027-01-beipu.js）
+ * 2. 若是新地點，在下方 locations 陣列補上座標與介紹
+ * 3. 在 lessonFiles 陣列加上新課程檔路徑，全站 4 個頁面就會自動更新！
+ */
+
+window.ECOLOGY_CONFIG = {
+  site: {
+    title: "小小自然探險手帳",
+    subtitle: "每月一場戶外生態課，一起記錄我們遇見的台灣自然鄰居",
+    badge: "親子・師生自然觀察誌",
+    description:
+      "這裡收藏了我們每個月走出教室、親近山林與埤塘的觀察足跡。從樹皮上的偽裝高手到水塘裡成群的小蝌蚪，每一次快門都是一堂活生生的自然課。"
+  },
+
+  // 每次上課對應一個獨立課程檔（照片也各自對應獨立目錄或獨立 pCloud 相簿）
+  lessonFiles: [
+    "data/lessons/2026-11-taoyuan.js",
+    "data/lessons/2026-12-baoshan.js"
+  ],
+
+  categories: [
+    { id: "insect", label: "昆蟲", icon: "🦋", color: "#D97236", softBg: "#FDF0E7" },
+    { id: "spider", label: "蜘蛛", icon: "🕷️", color: "#7B5EA7", softBg: "#F3EEF9" },
+    { id: "herp", label: "兩棲爬蟲", icon: "🦎", color: "#2D7A5E", softBg: "#E6F4EE" },
+    { id: "plant", label: "植物", icon: "🌿", color: "#4A7C3F", softBg: "#ECF5E9" },
+    { id: "invertebrate", label: "其他無脊椎", icon: "🪱", color: "#5C6F7E", softBg: "#EEF2F5" }
+  ],
+
+  originStatuses: {
+    endemic: {
+      label: "台灣特有種",
+      short: "特有種",
+      desc: "全世界只有在台灣才看得到的珍貴物種",
+      className: "origin-endemic"
+    },
+    native: {
+      label: "台灣原生種",
+      short: "原生種",
+      desc: "自然演化分布於台灣的在地物種",
+      className: "origin-native"
+    },
+    invasive: {
+      label: "外來入侵種",
+      short: "外來入侵種",
+      desc: "人為引入並在野外擴散、可能影響本土生態的物種",
+      className: "origin-invasive"
+    },
+    cultivated: {
+      label: "栽培種",
+      short: "栽培種",
+      desc: "人類栽種用於農業、觀賞或香氛的植物",
+      className: "origin-cultivated"
+    }
+  },
+
+  locations: [
+    {
+      id: "baoshan-little-west-lake",
+      name: "寶山小西湖",
+      alias: "油田村生態農塘",
+      region: "新竹縣寶山鄉",
+      address: "新竹縣寶山鄉油田村（五仙路二段 288 巷周邊）",
+      lat: 24.71309,
+      lng: 121.01312,
+      elevation: "約 110 公尺（低海拔丘陵）",
+      habitats: ["埤塘濕地", "低海拔林緣", "果園與步道"],
+      description:
+        "原為農村蓄水灌溉的大埤塘，轉型為結合生態與休憩的環湖步道。湖畔有平緩木棧道、拱橋與桂花、樟樹及柑橘果園交織，水域與林緣微棲地豐富，非常適合國小生近距離觀察水生、樹棲與草叢生物。",
+      tips: "草木茂密處常有蚊蟲與小黑蚊，建議穿著長袖長褲；觀察水域蝌蚪與樹皮蜘蛛時，記得放輕腳步、不驚擾牠們喔！"
+    },
+    {
+      id: "taoyuan-confucius-temple",
+      name: "桃園孔廟（虎頭山麓）",
+      alias: "虎頭山公園・奧爾森林學堂周邊",
+      region: "桃園市桃園區",
+      address: "桃園市桃園區公園路 42 號（虎頭山風景區山麓）",
+      lat: 25.00099,
+      lng: 121.32762,
+      elevation: "約 160 公尺（低海拔次生林）",
+      habitats: ["低海拔次生林", "林蔭木棧道", "蝴蝶食草園"],
+      description:
+        "坐落於桃園虎頭山半山腰，與桃園忠烈祠暨神社文化園區及奧爾森林學堂相鄰。周邊保有豐富茂密的低海拔闊葉林與蝴蝶食草植物，步道欄杆、落葉層與林緣處處藏著令人驚豔的昆蟲、蜘蛛、蝸牛與蛙類生態。",
+      tips: "林間步道陰涼潮濕，雨後地面較滑請穿防滑運動鞋；欄杆上常出現毒蛾幼蟲，記得用眼睛欣賞、不徒手觸摸毛毛蟲喔！"
+    }
+  ]
+};
+
+// 全域課程登錄陣列（各獨立課程檔會將資料推入此陣列）
+window.ECOLOGY_LESSONS = [];

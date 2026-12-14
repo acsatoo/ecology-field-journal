@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>探險足跡地圖｜小小自然探險手帳</title>
+  <meta name="description" content="互動地圖記錄所有去過的生態課地點、造訪次數、棲地環境與該地點累計發現的生物。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="section-kicker">EXPLORATION FOOTPRINTS</div>
+        <h1 class="page-title">🗺️ 我們去過的地方：探險地圖</h1>
+        <p class="section-lead">點擊地圖上的綠色探險旗幟或右側地點卡片，查看去過幾次、上過哪幾堂課，以及當地收集到的生物清單。</p>
+        <div class="kpi-stamps page-kpis" id="map-kpis"></div>
+      </div>
+    </section>
+
+    <section class="journal-section" style="padding-top: 28px;">
+      <div class="container">
+        <div class="map-layout">
+          <div class="map-frame journal-card">
+            <div id="ecology-map" class="map-tall" aria-label="生態課探險地點互動地圖"></div>
+            <div class="map-caption">
+              <span>📍 互動地圖支援縮放與拖曳，點擊地標可開啟詳情與快速連結</span>
+            </div>
+          </div>
+
+          <div class="locations-panel" id="locations-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="data/site-config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
