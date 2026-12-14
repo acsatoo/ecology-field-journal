@@ -18,6 +18,7 @@ window.ECOLOGY_CONFIG = {
 
   // 每次上課對應一個獨立課程檔（照片也各自對應獨立目錄或獨立 pCloud 相簿）
   lessonFiles: [
+    "data/lessons/2026-09-yzu.js",
     "data/lessons/2026-11-taoyuan.js",
     "data/lessons/2026-12-baoshan.js"
   ],
@@ -25,8 +26,11 @@ window.ECOLOGY_CONFIG = {
   categories: [
     { id: "insect", label: "昆蟲", icon: "🦋", color: "#D97236", softBg: "#FDF0E7" },
     { id: "spider", label: "蜘蛛", icon: "🕷️", color: "#7B5EA7", softBg: "#F3EEF9" },
+    { id: "bird", label: "鳥類", icon: "🐦", color: "#2E86AB", softBg: "#E6F3F9" },
     { id: "herp", label: "兩棲爬蟲", icon: "🦎", color: "#2D7A5E", softBg: "#E6F4EE" },
+    { id: "mammal", label: "哺乳類", icon: "🐿️", color: "#A6633C", softBg: "#F9EFE8" },
     { id: "plant", label: "植物", icon: "🌿", color: "#4A7C3F", softBg: "#ECF5E9" },
+    { id: "fungi", label: "真菌", icon: "🍄", color: "#8C5E3C", softBg: "#F6EFE9" },
     { id: "invertebrate", label: "其他無脊椎", icon: "🪱", color: "#5C6F7E", softBg: "#EEF2F5" }
   ],
 
@@ -50,9 +54,9 @@ window.ECOLOGY_CONFIG = {
       className: "origin-invasive"
     },
     cultivated: {
-      label: "栽培種",
-      short: "栽培種",
-      desc: "人類栽種用於農業、觀賞或香氛的植物",
+      label: "栽培／馴養",
+      short: "栽培馴養",
+      desc: "人類栽種的農作觀賞植物或校園水池馴養水禽",
       className: "origin-cultivated"
     }
   },
@@ -85,6 +89,20 @@ window.ECOLOGY_CONFIG = {
       description:
         "坐落於桃園虎頭山半山腰，與桃園忠烈祠暨神社文化園區及奧爾森林學堂相鄰。周邊保有豐富茂密的低海拔闊葉林與蝴蝶食草植物，步道欄杆、落葉層與林緣處處藏著令人驚豔的昆蟲、蜘蛛、蝸牛與蛙類生態。",
       tips: "林間步道陰涼潮濕，雨後地面較滑請穿防滑運動鞋；欄杆上常出現毒蛾幼蟲，記得用眼睛欣賞、不徒手觸摸毛毛蟲喔！"
+    },
+    {
+      id: "yuan-ze-university",
+      name: "元智大學（戲綠溏校園）",
+      alias: "水生植物種原方舟・戲綠溏生態池",
+      region: "桃園市中壢區",
+      address: "桃園市中壢區遠東路 135 號",
+      lat: 24.96861,
+      lng: 121.26611,
+      elevation: "約 135 公尺（都市綠意校園）",
+      habitats: ["水生植物復育池", "校園老樹林蔭", "大片綠草坪"],
+      description:
+        "元智大學校園綠覆率高，擁有知名的「戲綠溏」生態池，並積極推動「水生植物種原方舟」復育計畫，成功保育台灣萍蓬草等 33 種珍貴瀕危水生植物。開闊草坪與老樹林蔭也吸引黃頭鷺、黑冠麻鷺、五色鳥、赤腹松鼠與豐富昆蟲棲息。",
+      tips: "在戲綠溏欣賞台灣萍蓬草、原生斑龜與水禽時，請勿攀折水生植物，也不要餵食麵包或人類零食給鵝鴨與松鼠喔！"
     }
   ]
 };

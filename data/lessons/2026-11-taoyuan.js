@@ -20,7 +20,7 @@
 
   window.ECOLOGY_LESSONS.push({
     id: "2026-11-taoyuan",
-    number: 1,
+    number: 2,
     date: "2026-11-15",
     monthLabel: "2026 年 11 月",
     timeRange: "上午 09:45 – 12:25",

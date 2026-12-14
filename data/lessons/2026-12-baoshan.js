@@ -20,7 +20,7 @@
 
   window.ECOLOGY_LESSONS.push({
     id: "2026-12-baoshan",
-    number: 2,
+    number: 3,
     date: "2026-12-13",
     monthLabel: "2026 年 12 月",
     timeRange: "上午 10:20 – 11:40",
