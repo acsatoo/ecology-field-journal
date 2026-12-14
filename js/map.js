@@ -150,7 +150,10 @@ window.EcologyApp.boot("map", (store) => {
     });
 
     if (bounds.length > 1 && !requestedLoc) {
-      mapInstance.fitBounds(bounds, { padding: [50, 50] });
+      mapInstance.fitBounds(bounds, {
+        paddingTopLeft: [110, 70],
+        paddingBottomRight: [140, 70]
+      });
     }
   }
 

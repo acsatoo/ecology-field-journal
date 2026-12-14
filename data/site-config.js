@@ -18,6 +18,7 @@ window.ECOLOGY_CONFIG = {
 
   // 每次上課對應一個獨立課程檔（照片也各自對應獨立目錄或獨立 pCloud 相簿）
   lessonFiles: [
+    "data/lessons/2026-07-pinglin.js",
     "data/lessons/2026-09-yzu.js",
     "data/lessons/2026-11-taoyuan.js",
     "data/lessons/2026-12-baoshan.js"
@@ -27,6 +28,7 @@ window.ECOLOGY_CONFIG = {
     { id: "insect", label: "昆蟲", icon: "🦋", color: "#D97236", softBg: "#FDF0E7" },
     { id: "spider", label: "蜘蛛", icon: "🕷️", color: "#7B5EA7", softBg: "#F3EEF9" },
     { id: "bird", label: "鳥類", icon: "🐦", color: "#2E86AB", softBg: "#E6F3F9" },
+    { id: "fish", label: "魚類", icon: "🐟", color: "#1F7A8C", softBg: "#E5F4F7" },
     { id: "herp", label: "兩棲爬蟲", icon: "🦎", color: "#2D7A5E", softBg: "#E6F4EE" },
     { id: "mammal", label: "哺乳類", icon: "🐿️", color: "#A6633C", softBg: "#F9EFE8" },
     { id: "plant", label: "植物", icon: "🌿", color: "#4A7C3F", softBg: "#ECF5E9" },
@@ -103,6 +105,20 @@ window.ECOLOGY_CONFIG = {
       description:
         "元智大學校園綠覆率高，擁有知名的「戲綠溏」生態池，並積極推動「水生植物種原方舟」復育計畫，成功保育台灣萍蓬草等 33 種珍貴瀕危水生植物。開闊草坪與老樹林蔭也吸引黃頭鷺、黑冠麻鷺、五色鳥、赤腹松鼠與豐富昆蟲棲息。",
       tips: "在戲綠溏欣賞台灣萍蓬草、原生斑龜與水禽時，請勿攀折水生植物，也不要餵食麵包或人類零食給鵝鴨與松鼠喔！"
+    },
+    {
+      id: "pinglin-dalin-bridge",
+      name: "坪林大林橋（北勢溪）",
+      alias: "𩻸魚堀溪・坪林觀魚步道周邊",
+      region: "新北市坪林區",
+      address: "新北市坪林區大林里（大林橋・北勢溪與𩻸魚堀溪匯流周邊）",
+      lat: 24.93223,
+      lng: 121.70488,
+      elevation: "約 215 公尺（翡翠水庫上游山區溪谷）",
+      habitats: ["清澈山區溪流", "溪畔闊葉林緣", "觀魚步道與茶園"],
+      description:
+        "位於新北市坪林區翡翠水庫上游集水區，串聯北勢溪、𩻸魚堀溪與平緩宜人的觀魚步道。這裡長年推動封溪護魚，清澈溪石間常可見台灣特有種短腹幽蟌翩翩起舞、水同木垂掛滿樹幹生果；同時也是認識溪流外來入侵魚種（如珍珠石斑、外來慈鯛）與水質保育的最佳天然教室。",
+      tips: "夏季親水觀察時務必留意山區午後雷陣雨與溪水暴漲，穿著防滑溯溪鞋並由大人全程陪伴；切記不可任意放生外來魚蝦，也請勿徒手觸摸非洲大蝸牛與蜂類喔！"
     }
   ]
 };
