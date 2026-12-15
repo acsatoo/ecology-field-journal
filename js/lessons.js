@@ -1,7 +1,6 @@
 /**
  * 課程紀錄與相簿頁（lessons.html）邏輯
- * 電腦版：左側依年份分組的手帳課程目錄 ＋ 右側課程介紹與照片牆
- * 手機版：自動收合為頂部清爽下拉選單與上下堂快速鍵
+ * 方案 B：單行橫向滑動相簿列（絕不換行，附年份篩選、精選封面縮圖與左右捲動箭頭）
  */
 window.EcologyApp.boot("lessons", (store) => {
   const { esc, renderSpeciesCardHtml, openLightbox } = window.EcologyApp;
@@ -14,10 +13,14 @@ window.EcologyApp.boot("lessons", (store) => {
 
   const state = {
     lessonId: initialLesson?.id || null,
+    selectedYear: "all",
     subTab: "photos", // "photos" | "species"
-    photoCategory: "all",
-    sidebarQuery: ""
+    photoCategory: "all"
   };
+
+  const trackEl = document.getElementById("album-shelf-track");
+  const leftBtn = document.getElementById("shelf-scroll-left");
+  const rightBtn = document.getElementById("shelf-scroll-right");
 
   function syncUrl() {
     if (!state.lessonId) return;
@@ -35,122 +38,95 @@ window.EcologyApp.boot("lessons", (store) => {
     return lesson.allPhotos[0]?.thumb || "";
   }
 
-  function getMonthShort(lesson) {
-    const match = String(lesson.date || "").match(/^\d{4}-(\d{2})/);
-    return match ? `${Number(match[1])} 月` : lesson.monthLabel || lesson.date;
-  }
-
   function getYearStr(lesson) {
     const match = String(lesson.date || "").match(/^(\d{4})/);
     return match ? match[1] : "其他";
   }
 
-  // Render Left Sidebar Index (grouped by year) + Mobile Select Dropdown
-  function renderLessonSelector() {
-    // 1. Mobile dropdown (always full list)
-    const selectEl = document.getElementById("lesson-select");
-    selectEl.innerHTML = store.lessons
-      .map((l) => {
-        const loc = store.locationMap[l.locationId];
-        const shortLoc = loc ? loc.name.split("（")[0] : "";
-        return `<option value="${esc(l.id)}" ${l.id === state.lessonId ? "selected" : ""}>
-          第 ${String(l.number).padStart(2, "0")} 堂｜${esc(l.date)} ${esc(shortLoc)}（${l.photoCount} 張・${l.speciesCount} 種）
-        </option>`;
-      })
-      .join("");
+  function getShortYearMonth(lesson) {
+    const match = String(lesson.date || "").match(/^(\d{4})-(\d{2})/);
+    return match ? `${match[1]}.${match[2]}` : lesson.date || "";
+  }
 
-    // 2. Sidebar count badge
-    const countBadge = document.getElementById("sidebar-lesson-count");
-    if (countBadge) {
-      countBadge.textContent = `共 ${store.lessons.length} 堂`;
+  function updateShelfArrows() {
+    if (!trackEl || !leftBtn || !rightBtn) return;
+    const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
+    const cur = trackEl.scrollLeft;
+    leftBtn.disabled = cur <= 4;
+    rightBtn.disabled = maxScroll <= 4 || cur >= maxScroll - 4;
+  }
+
+  function scrollActiveCardIntoView() {
+    const activeCard = trackEl?.querySelector(".album-shelf-card.active");
+    if (activeCard && typeof activeCard.scrollIntoView === "function") {
+      activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
     }
+  }
 
-    // 3. Filter lessons for desktop sidebar search
-    const q = state.sidebarQuery.trim().toLowerCase();
-    const visibleLessons = q
-      ? store.lessons.filter((l) => {
-          const loc = store.locationMap[l.locationId];
-          const hay = [
-            `第${l.number}堂`,
-            `第 ${String(l.number).padStart(2, "0")} 堂`,
-            l.date,
-            l.monthLabel,
-            l.title,
-            l.folderName,
-            loc?.name,
-            loc?.region
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase();
-          return hay.includes(q);
-        })
-      : store.lessons;
-
-    const listEl = document.getElementById("lesson-sidebar-list");
-    if (!visibleLessons.length) {
-      listEl.innerHTML = `<div class="sidebar-empty">找不到符合「${esc(state.sidebarQuery)}」的課堂</div>`;
-      return;
-    }
-
-    // Group by year (preserving store.lessons newest-first order)
-    const groups = [];
-    const groupMap = {};
-    visibleLessons.forEach((l) => {
+  function renderAlbumShelf() {
+    // 1. Year filter pills
+    const yearCounts = {};
+    const years = [];
+    store.lessons.forEach((l) => {
       const y = getYearStr(l);
-      if (!groupMap[y]) {
-        groupMap[y] = { year: y, items: [] };
-        groups.push(groupMap[y]);
+      if (!yearCounts[y]) {
+        yearCounts[y] = 0;
+        years.push(y);
       }
-      groupMap[y].items.push(l);
+      yearCounts[y] += 1;
     });
 
-    listEl.innerHTML = groups
-      .map((g, gi) => {
-        const hasActive = g.items.some((l) => l.id === state.lessonId);
-        const shouldOpen = hasActive || gi === 0 || Boolean(q);
+    const yearPillsEl = document.getElementById("album-year-pills");
+    const allYearPill = `
+      <button type="button" class="year-pill ${state.selectedYear === "all" ? "active" : ""}" data-select-year="all">
+        全部 (${store.lessons.length})
+      </button>`;
+    const eachYearPills = years
+      .map(
+        (y) => `
+          <button type="button" class="year-pill ${state.selectedYear === y ? "active" : ""}" data-select-year="${esc(y)}">
+            ${esc(y)} 年 (${yearCounts[y]})
+          </button>`
+      )
+      .join("");
+    yearPillsEl.innerHTML = allYearPill + eachYearPills;
+
+    // 2. Single-row horizontal album cards
+    const filteredLessons =
+      state.selectedYear === "all"
+        ? store.lessons
+        : store.lessons.filter((l) => getYearStr(l) === state.selectedYear);
+
+    trackEl.innerHTML = filteredLessons
+      .map((l) => {
+        const loc = store.locationMap[l.locationId];
+        const shortLoc = loc ? loc.name.split("（")[0] : l.title;
+        const active = l.id === state.lessonId;
+        const cover = getLessonCoverThumb(l);
         return `
-          <details class="lesson-year-group" ${shouldOpen ? "open" : ""}>
-            <summary class="lesson-year-summary">
-              <span class="lesson-year-label">${esc(g.year)} 年</span>
-              <span class="lesson-year-meta">${g.items.length} 堂</span>
-            </summary>
-            <div class="lesson-year-items">
-              ${g.items
-                .map((l) => {
-                  const loc = store.locationMap[l.locationId];
-                  const shortLoc = loc ? loc.name.split("（")[0] : l.title;
-                  const active = l.id === state.lessonId;
-                  const cover = getLessonCoverThumb(l);
-                  return `
-                    <button
-                      type="button"
-                      class="lesson-index-item ${active ? "active" : ""}"
-                      data-select-lesson="${esc(l.id)}"
-                      aria-current="${active ? "page" : "false"}"
-                    >
-                      <span class="li-thumb">
-                        ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" />` : "🌿"}
-                      </span>
-                      <span class="li-body">
-                        <span class="li-top">
-                          <span class="li-num">第 ${String(l.number).padStart(2, "0")} 堂</span>
-                          <span class="li-month">${esc(getMonthShort(l))}</span>
-                        </span>
-                        <strong class="li-loc">${esc(shortLoc)}</strong>
-                        <span class="li-meta">📷 ${l.photoCount} 張 · 🦋 ${l.speciesCount} 種</span>
-                      </span>
-                    </button>`;
-                })
-                .join("")}
+          <button
+            type="button"
+            class="album-shelf-card ${active ? "active" : ""}"
+            data-select-lesson="${esc(l.id)}"
+            aria-current="${active ? "page" : "false"}"
+          >
+            <div class="asc-cover">
+              ${cover ? `<img src="${esc(cover)}" alt="${esc(shortLoc)} 精選封面" loading="lazy" />` : `<div class="asc-placeholder">🌿</div>`}
+              <span class="asc-num-badge">第 ${String(l.number).padStart(2, "0")} 堂</span>
+              <span class="asc-date-badge">${esc(getShortYearMonth(l))}</span>
             </div>
-          </details>`;
+            <div class="asc-body">
+              <strong class="asc-loc">${esc(shortLoc)}</strong>
+              <span class="asc-meta">📷 ${l.photoCount} 張 · 🦋 ${l.speciesCount} 種</span>
+            </div>
+          </button>`;
       })
       .join("");
+
+    requestAnimationFrame(updateShelfArrows);
   }
 
   function updatePagerButtons() {
-    // store.lessons is sorted newest-first: index 0 = newest, index length-1 = oldest
     const idx = store.lessons.findIndex((l) => l.id === state.lessonId);
     const hasNewer = idx > 0;
     const hasOlder = idx >= 0 && idx < store.lessons.length - 1;
@@ -168,7 +144,7 @@ window.EcologyApp.boot("lessons", (store) => {
     if (!lesson) return;
     const loc = store.locationMap[lesson.locationId];
 
-    // Lesson Info Header Card
+    // Lesson Info Header Card (date only, no timeRange)
     document.getElementById("lesson-detail-card").innerHTML = `
       <div class="lesson-top">
         <div class="lesson-stamp-group">
@@ -295,41 +271,49 @@ window.EcologyApp.boot("lessons", (store) => {
       .join("");
   }
 
-  function selectLesson(newId, shouldScrollTop = false) {
+  function selectLesson(newId) {
     if (!newId || !store.lessonMap[newId] || newId === state.lessonId) return;
     state.lessonId = newId;
     state.photoCategory = "all";
     syncUrl();
-    renderLessonSelector();
+    renderAlbumShelf();
     renderActiveLesson();
-    if (shouldScrollTop) {
-      const target = document.querySelector(".lessons-workspace");
-      if (target) {
-        const y = target.getBoundingClientRect().top + window.scrollY - 84;
-        if (window.scrollY > y) {
-          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-        }
-      }
-    }
+    requestAnimationFrame(scrollActiveCardIntoView);
   }
+
+  // Horizontal shelf arrow scrolling
+  leftBtn.addEventListener("click", () => {
+    trackEl.scrollBy({ left: -Math.max(260, trackEl.clientWidth * 0.65), behavior: "smooth" });
+  });
+  rightBtn.addEventListener("click", () => {
+    trackEl.scrollBy({ left: Math.max(260, trackEl.clientWidth * 0.65), behavior: "smooth" });
+  });
+  trackEl.addEventListener("scroll", updateShelfArrows, { passive: true });
+  window.addEventListener("resize", updateShelfArrows, { passive: true });
 
   // Events
-  document.getElementById("lesson-select").addEventListener("change", (e) => {
-    selectLesson(e.target.value, true);
-  });
-
-  const sidebarSearchEl = document.getElementById("sidebar-lesson-search");
-  if (sidebarSearchEl) {
-    sidebarSearchEl.addEventListener("input", (e) => {
-      state.sidebarQuery = e.target.value;
-      renderLessonSelector();
-    });
-  }
-
   document.addEventListener("click", (e) => {
+    const yearBtn = e.target.closest("[data-select-year]");
+    if (yearBtn) {
+      state.selectedYear = yearBtn.dataset.selectYear;
+      const matching =
+        state.selectedYear === "all"
+          ? store.lessons
+          : store.lessons.filter((l) => getYearStr(l) === state.selectedYear);
+      if (matching.length && !matching.some((l) => l.id === state.lessonId)) {
+        state.lessonId = matching[0].id;
+        state.photoCategory = "all";
+        syncUrl();
+        renderActiveLesson();
+      }
+      renderAlbumShelf();
+      trackEl.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
+
     const lessonBtn = e.target.closest("[data-select-lesson]");
     if (lessonBtn) {
-      selectLesson(lessonBtn.dataset.selectLesson, true);
+      selectLesson(lessonBtn.dataset.selectLesson);
       return;
     }
 
@@ -339,7 +323,11 @@ window.EcologyApp.boot("lessons", (store) => {
       const dir = stepBtn.dataset.stepLesson;
       const nextIdx = dir === "older" ? idx + 1 : idx - 1;
       if (store.lessons[nextIdx]) {
-        selectLesson(store.lessons[nextIdx].id, true);
+        const nextLesson = store.lessons[nextIdx];
+        if (state.selectedYear !== "all" && getYearStr(nextLesson) !== state.selectedYear) {
+          state.selectedYear = "all";
+        }
+        selectLesson(nextLesson.id);
       }
       return;
     }
@@ -358,6 +346,7 @@ window.EcologyApp.boot("lessons", (store) => {
     }
   });
 
-  renderLessonSelector();
+  renderAlbumShelf();
   renderActiveLesson();
+  requestAnimationFrame(scrollActiveCardIntoView);
 });

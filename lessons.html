@@ -18,82 +18,61 @@
       <div class="container">
         <div class="section-kicker">MONTHLY CLASS ALBUMS</div>
         <h1 class="page-title">📅 每次課程紀錄與相簿</h1>
-        <p class="section-lead">每一次上課的照片都以獨立目錄存放。從左側手帳目錄選擇想回顧的場次，即可瀏覽當次完整照片牆與發現的生物。</p>
+        <p class="section-lead">每一次上課的照片都以獨立目錄存放。左右滑動下方相簿列挑選場次，即可瀏覽當次完整照片牆與發現的生物。</p>
       </div>
     </section>
 
     <section class="journal-section" style="padding-top: 24px;">
       <div class="container">
-        <!-- Mobile / Tablet Compact Selector Bar (hidden on desktop) -->
-        <div class="journal-card lesson-mobile-bar">
-          <label for="lesson-select" class="lesson-mobile-label">🗂️ 切換課堂</label>
-          <div class="lesson-mobile-row">
-            <select id="lesson-select" class="select-control lesson-mobile-select" aria-label="選擇上課場次"></select>
-            <div class="lesson-pager-btns">
-              <button type="button" class="pager-icon-btn" data-step-lesson="older" title="上一堂（較早場次）" aria-label="上一堂">←</button>
-              <button type="button" class="pager-icon-btn" data-step-lesson="newer" title="下一堂（較新場次）" aria-label="下一堂">→</button>
+        <!-- Option B: Single-Row Horizontal Album Shelf (No Wrapping, Year Filter + Cover Thumbnails + Scroll Arrows) -->
+        <div class="journal-card album-shelf-panel" aria-label="生態課相簿列">
+          <div class="album-shelf-header">
+            <div class="album-shelf-left">
+              <h2 class="album-shelf-title">📚 課程相簿列</h2>
+              <div class="album-year-pills" id="album-year-pills" role="tablist" aria-label="依年份篩選相簿"></div>
             </div>
+            <div class="album-shelf-controls">
+              <button type="button" class="shelf-arrow-btn" id="shelf-scroll-left" aria-label="向左捲動相簿列" title="向左捲動">‹</button>
+              <button type="button" class="shelf-arrow-btn" id="shelf-scroll-right" aria-label="向右捲動相簿列" title="向右捲動">›</button>
+            </div>
+          </div>
+
+          <div class="album-shelf-viewport">
+            <div class="album-shelf-track" id="album-shelf-track"></div>
           </div>
         </div>
 
-        <!-- Desktop 2-Column Workspace: Sticky Left Index + Right Content -->
-        <div class="lessons-workspace">
-          <!-- Left Sidebar: Field Journal Index -->
-          <aside class="journal-card lesson-sidebar" aria-label="生態課場次目錄">
-            <div class="lesson-sidebar-head">
-              <div class="lesson-sidebar-title-row">
-                <h2 class="lesson-sidebar-title">📚 課程目錄</h2>
-                <span class="lesson-count-badge" id="sidebar-lesson-count">0 堂</span>
-              </div>
-              <div class="sidebar-search-wrap">
-                <span class="sidebar-search-icon" aria-hidden="true">🔎</span>
-                <input
-                  type="search"
-                  id="sidebar-lesson-search"
-                  class="sidebar-search-input"
-                  placeholder="搜尋地點、月份或場次..."
-                  aria-label="搜尋課程目錄"
-                />
-              </div>
-            </div>
-            <nav class="lesson-sidebar-list" id="lesson-sidebar-list" aria-label="依年份分組課程清單"></nav>
-          </aside>
+        <!-- Active Lesson Detail Card -->
+        <div class="journal-card lesson-card" id="lesson-detail-card" style="margin-bottom: 22px;"></div>
 
-          <!-- Right Main Content Column -->
-          <div class="lesson-main-column">
-            <!-- Active Lesson Detail Card -->
-            <div class="journal-card lesson-card" id="lesson-detail-card" style="margin-bottom: 22px;"></div>
-
-            <!-- Sub-view Switcher + Prev/Next Lesson Pager -->
-            <div class="lesson-subnav">
-              <div class="view-switcher lesson-big-switcher" role="tablist" aria-label="切換本堂檢視方式">
-                <button type="button" class="view-btn active" data-lesson-subtab="photos" aria-pressed="true">
-                  📷 本堂全部照片牆 (<span id="tab-photos-count">0</span>)
-                </button>
-                <button type="button" class="view-btn" data-lesson-subtab="species" aria-pressed="false">
-                  🌿 本堂發現生物 (<span id="tab-species-count">0</span>)
-                </button>
-              </div>
-              <div class="lesson-pager-group">
-                <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一堂</button>
-                <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一堂 →</button>
-              </div>
-            </div>
-
-            <!-- Pane 1: Full Photo Wall -->
-            <div id="lesson-photos-pane">
-              <div class="journal-card photo-filter-bar">
-                <div class="filter-pills" id="lesson-photo-filters"></div>
-                <p class="photo-filter-hint">💡 點擊照片可全螢幕放大並左右滑動瀏覽整本相簿；點擊「觀察卡 →」可閱讀該生物的深度介紹。</p>
-              </div>
-              <div class="album-photo-grid" id="lesson-photo-wall"></div>
-            </div>
-
-            <!-- Pane 2: Species Discovered in This Lesson -->
-            <div id="lesson-species-pane" class="hidden">
-              <div class="species-grid" id="lesson-species-grid"></div>
-            </div>
+        <!-- Sub-view Switcher + Prev/Next Lesson Pager -->
+        <div class="lesson-subnav">
+          <div class="view-switcher lesson-big-switcher" role="tablist" aria-label="切換本堂檢視方式">
+            <button type="button" class="view-btn active" data-lesson-subtab="photos" aria-pressed="true">
+              📷 本堂全部照片牆 (<span id="tab-photos-count">0</span>)
+            </button>
+            <button type="button" class="view-btn" data-lesson-subtab="species" aria-pressed="false">
+              🌿 本堂發現生物 (<span id="tab-species-count">0</span>)
+            </button>
           </div>
+          <div class="lesson-pager-group">
+            <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一堂</button>
+            <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一堂 →</button>
+          </div>
+        </div>
+
+        <!-- Pane 1: Full Photo Wall -->
+        <div id="lesson-photos-pane">
+          <div class="journal-card photo-filter-bar">
+            <div class="filter-pills" id="lesson-photo-filters"></div>
+            <p class="photo-filter-hint">💡 點擊照片可全螢幕放大並左右滑動瀏覽整本相簿；點擊「觀察卡 →」可閱讀該生物的深度介紹。</p>
+          </div>
+          <div class="album-photo-grid" id="lesson-photo-wall"></div>
+        </div>
+
+        <!-- Pane 2: Species Discovered in This Lesson -->
+        <div id="lesson-species-pane" class="hidden">
+          <div class="species-grid" id="lesson-species-grid"></div>
         </div>
       </div>
     </section>
