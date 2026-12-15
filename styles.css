@@ -565,6 +565,39 @@ button {
   margin-bottom: 20px;
 }
 
+.photo-filter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.expand-toggle-btn {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.expand-toggle-btn:hover {
+  border-color: var(--forest-main);
+  color: var(--forest-deep);
+  background: var(--forest-soft);
+}
+
+.expand-toggle-btn.active {
+  background: var(--forest-main);
+  border-color: var(--forest-main);
+  color: #fff;
+}
+
 .photo-filter-hint {
   margin: 10px 0 0;
   font-size: 0.84rem;
@@ -574,7 +607,27 @@ button {
 .album-photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 18px;
+  gap: 20px 18px;
+}
+
+.album-photo-card.is-stacked {
+  box-shadow:
+    0 4px 12px rgba(62, 50, 32, 0.08),
+    0 5px 0 -2px #f4ede1,
+    0 6px 0 -1px var(--border-strong);
+}
+
+.album-photo-card.is-stacked:hover {
+  box-shadow:
+    0 12px 24px rgba(45, 90, 61, 0.14),
+    0 6px 0 -2px #f4ede1,
+    0 7px 0 -1px var(--forest-main);
+}
+
+.album-stack-badge {
+  background: rgba(30, 68, 47, 0.9) !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 @media (max-width: 960px) {
@@ -662,13 +715,18 @@ button {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  width: 30px;
+  min-width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  display: grid;
-  place-items: center;
-  font-size: 0.85rem;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--forest-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.76rem;
   opacity: 0;
   transition: opacity 0.18s;
 }

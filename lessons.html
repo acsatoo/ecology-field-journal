@@ -51,11 +51,11 @@
         <!-- Active Lesson Detail Card -->
         <div class="journal-card lesson-card" id="lesson-detail-card" style="margin-bottom: 22px;"></div>
 
-        <!-- Sub-view Switcher: All Photos Wall vs. Species Discovered in This Lesson -->
+        <!-- Sub-view Switcher: Photo Wall (Grouped by Species by Default) vs. Species Cards -->
         <div class="lesson-subnav lesson-subnav-centered">
           <div class="view-switcher lesson-big-switcher" role="tablist" aria-label="切換本堂檢視方式">
             <button type="button" class="view-btn active" data-lesson-subtab="photos" aria-pressed="true">
-              📷 本堂全部照片牆 (<span id="tab-photos-count">0</span>)
+              📷 本堂照片牆 (<span id="tab-photos-count">0</span>)
             </button>
             <button type="button" class="view-btn" data-lesson-subtab="species" aria-pressed="false">
               🌿 本堂發現生物 (<span id="tab-species-count">0</span>)
@@ -63,11 +63,16 @@
           </div>
         </div>
 
-        <!-- Pane 1: Full Photo Wall -->
+        <!-- Pane 1: Photo Wall -->
         <div id="lesson-photos-pane">
           <div class="journal-card photo-filter-bar">
-            <div class="filter-pills" id="lesson-photo-filters"></div>
-            <p class="photo-filter-hint">💡 點擊照片可全螢幕放大並左右滑動瀏覽整本相簿；點擊「觀察卡 →」可閱讀該生物的深度介紹。</p>
+            <div class="photo-filter-top">
+              <div class="filter-pills" id="lesson-photo-filters"></div>
+              <button type="button" class="expand-toggle-btn" id="toggle-expand-photos" aria-pressed="false">
+                展開全部原照
+              </button>
+            </div>
+            <p class="photo-filter-hint" id="photo-filter-hint"></p>
           </div>
           <div class="album-photo-grid" id="lesson-photo-wall"></div>
         </div>

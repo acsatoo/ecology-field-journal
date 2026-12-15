@@ -11,7 +11,8 @@ window.EcologyApp.boot("lessons", (store) => {
     lessonId: null, // null = Archive Index view; string = Single Lesson Detail view
     selectedYear: "all",
     subTab: "photos", // "photos" | "species"
-    photoCategory: "all"
+    photoCategory: "all",
+    expandAllPhotos: false // false = group duplicate species into 1 cover card (click to expand)
   };
 
   const archiveBannerEl = document.getElementById("lessons-archive-banner");
@@ -49,6 +50,7 @@ window.EcologyApp.boot("lessons", (store) => {
     state.lessonId = lessonId && store.lessonMap[lessonId] ? lessonId : null;
     state.photoCategory = "all";
     state.subTab = "photos";
+    state.expandAllPhotos = false;
 
     const url = new URL(window.location.href);
     if (state.lessonId) {
@@ -232,64 +234,150 @@ window.EcologyApp.boot("lessons", (store) => {
     photosPane.classList.toggle("hidden", state.subTab !== "photos");
     speciesPane.classList.toggle("hidden", state.subTab !== "species");
 
-    // Category Filter Pills for Photos
+    // Category Filter Pills & Expand/Collapse Toggle for Photo Wall
+    const expandBtn = document.getElementById("toggle-expand-photos");
+    if (expandBtn) {
+      expandBtn.classList.toggle("active", state.expandAllPhotos);
+      expandBtn.setAttribute("aria-pressed", String(state.expandAllPhotos));
+      expandBtn.textContent = state.expandAllPhotos
+        ? `🗂️ 依生物收合 (${lesson.speciesCount} 組)`
+        : `🖼️ 展開全部原照 (${lesson.photoCount} 張)`;
+    }
+
+    const hintEl = document.getElementById("photo-filter-hint");
+    if (hintEl) {
+      hintEl.textContent = state.expandAllPhotos
+        ? "💡 目前已展開本堂全部原照；點擊照片可全螢幕放大並左右滑動瀏覽整本相簿，點擊「觀察卡 →」可看深度介紹。"
+        : "💡 同一生物的多張照片已自動收合為一張封面（標示「📷 N 張」），點擊照片即可展開左右滑動瀏覽該生物的全部照片；點擊「觀察卡 →」可看深度介紹。";
+    }
+
     const photoFilterEl = document.getElementById("lesson-photo-filters");
-    const allPill = `
-      <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
-        📷 全部照片 (${lesson.photoCount})
-      </button>`;
-    const catPills = store.categories
-      .map((cat) => {
-        const cnt = lesson.allPhotos.filter((p) => p.category === cat.id).length;
-        if (cnt === 0) return "";
-        return `
-          <button type="button" class="filter-pill ${state.photoCategory === cat.id ? "active" : ""}" data-photo-cat="${esc(cat.id)}">
-            ${cat.icon} ${esc(cat.label)} (${cnt})
-          </button>`;
-      })
-      .join("");
-    photoFilterEl.innerHTML = allPill + catPills;
-
-    // Render Full Photo Wall
-    const filteredPhotos =
-      state.photoCategory === "all"
-        ? lesson.allPhotos
-        : lesson.allPhotos.filter((p) => p.category === state.photoCategory);
-
     const wallEl = document.getElementById("lesson-photo-wall");
-    wallEl.innerHTML = filteredPhotos
-      .map((p, idx) => {
-        const cat = store.categoryMap[p.category];
-        return `
-          <figure class="album-photo-card">
-            <div class="album-photo-frame" data-wall-lightbox="${idx}" tabindex="0" role="button" aria-label="全螢幕檢視 #${esc(p.photoNo)} ${esc(p.speciesName)}">
-              <img src="${esc(p.thumb)}" alt="${esc(p.speciesName)} - ${esc(p.caption)}" loading="lazy" />
-              ${p.photoNo ? `<span class="album-photo-no">#${esc(p.photoNo)}</span>` : ""}
-              <span class="album-zoom-icon" aria-hidden="true">🔍</span>
-            </div>
-            <figcaption class="album-photo-meta">
-              <div class="album-photo-head">
-                <strong class="album-photo-species">${cat ? cat.icon : ""} ${esc(p.speciesName.split("（")[0])}</strong>
-                <button type="button" class="album-info-btn" data-open-species="${esc(p.speciesId)}" data-lesson-id="${esc(lesson.id)}">
-                  觀察卡 →
-                </button>
-              </div>
-              <p class="album-photo-cap">${esc(p.caption)}</p>
-            </figcaption>
-          </figure>`;
-      })
-      .join("");
 
-    wallEl.querySelectorAll("[data-wall-lightbox]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const items = filteredPhotos.map((p) => ({
-          title: `${p.photoNo ? `#${p.photoNo} ` : ""}${p.speciesName}`,
-          full: p.full,
-          caption: p.caption
-        }));
-        openLightbox(items, Number(el.dataset.wallLightbox));
+    if (!state.expandAllPhotos) {
+      // Default Grouped View: 1 cover card per organism (click photo to expand all shots of that organism!)
+      const allPill = `
+        <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
+          全部 (${lesson.observations.length})
+        </button>`;
+      const catPills = store.categories
+        .map((cat) => {
+          const cnt = lesson.observations.filter((o) => o.category === cat.id).length;
+          if (cnt === 0) return "";
+          return `
+            <button type="button" class="filter-pill ${state.photoCategory === cat.id ? "active" : ""}" data-photo-cat="${esc(cat.id)}">
+              ${cat.icon} ${esc(cat.label)} (${cnt})
+            </button>`;
+        })
+        .join("");
+      photoFilterEl.innerHTML = allPill + catPills;
+
+      const filteredObs =
+        state.photoCategory === "all"
+          ? lesson.observations
+          : lesson.observations.filter((o) => o.category === state.photoCategory);
+
+      wallEl.innerHTML = filteredObs
+        .map((obs, idx) => {
+          const cat = store.categoryMap[obs.category];
+          const hero = obs.photos[0];
+          const count = obs.photos.length;
+          const isStacked = count > 1;
+          return `
+            <figure class="album-photo-card ${isStacked ? "is-stacked" : ""}">
+              <div class="album-photo-frame" data-obs-lightbox="${idx}" tabindex="0" role="button" aria-label="展開檢視 ${esc(obs.name)}（共 ${count} 張照片）">
+                <img src="${esc(hero.thumb)}" alt="${esc(obs.name)} - ${esc(hero.caption)}" loading="lazy" />
+                ${
+                  isStacked
+                    ? `<span class="album-photo-no album-stack-badge">📷 ${count} 張</span>`
+                    : hero.photoNo
+                      ? `<span class="album-photo-no">#${esc(hero.photoNo)}</span>`
+                      : ""
+                }
+                <span class="album-zoom-icon" aria-hidden="true">${isStacked ? "展開" : "🔍"}</span>
+              </div>
+              <figcaption class="album-photo-meta">
+                <div class="album-photo-head">
+                  <strong class="album-photo-species">${cat ? cat.icon : ""} ${esc(obs.name.split("（")[0])}</strong>
+                  <button type="button" class="album-info-btn" data-open-species="${esc(obs.id)}" data-lesson-id="${esc(lesson.id)}">
+                    觀察卡 →
+                  </button>
+                </div>
+                <p class="album-photo-cap">${esc(hero.caption || obs.shortHook || "")}</p>
+              </figcaption>
+            </figure>`;
+        })
+        .join("");
+
+      wallEl.querySelectorAll("[data-obs-lightbox]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const obs = filteredObs[Number(el.dataset.obsLightbox)];
+          if (!obs) return;
+          const items = obs.photos.map((p) => ({
+            title: `${p.photoNo ? `#${p.photoNo} ` : ""}${obs.name}`,
+            full: p.full,
+            caption: p.caption
+          }));
+          openLightbox(items, 0);
+        });
       });
-    });
+    } else {
+      // Optional Expanded View: every individual photo flat
+      const allPill = `
+        <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
+          📷 全部照片 (${lesson.photoCount})
+        </button>`;
+      const catPills = store.categories
+        .map((cat) => {
+          const cnt = lesson.allPhotos.filter((p) => p.category === cat.id).length;
+          if (cnt === 0) return "";
+          return `
+            <button type="button" class="filter-pill ${state.photoCategory === cat.id ? "active" : ""}" data-photo-cat="${esc(cat.id)}">
+              ${cat.icon} ${esc(cat.label)} (${cnt})
+            </button>`;
+        })
+        .join("");
+      photoFilterEl.innerHTML = allPill + catPills;
+
+      const filteredPhotos =
+        state.photoCategory === "all"
+          ? lesson.allPhotos
+          : lesson.allPhotos.filter((p) => p.category === state.photoCategory);
+
+      wallEl.innerHTML = filteredPhotos
+        .map((p, idx) => {
+          const cat = store.categoryMap[p.category];
+          return `
+            <figure class="album-photo-card">
+              <div class="album-photo-frame" data-wall-lightbox="${idx}" tabindex="0" role="button" aria-label="全螢幕檢視 #${esc(p.photoNo)} ${esc(p.speciesName)}">
+                <img src="${esc(p.thumb)}" alt="${esc(p.speciesName)} - ${esc(p.caption)}" loading="lazy" />
+                ${p.photoNo ? `<span class="album-photo-no">#${esc(p.photoNo)}</span>` : ""}
+                <span class="album-zoom-icon" aria-hidden="true">🔍</span>
+              </div>
+              <figcaption class="album-photo-meta">
+                <div class="album-photo-head">
+                  <strong class="album-photo-species">${cat ? cat.icon : ""} ${esc(p.speciesName.split("（")[0])}</strong>
+                  <button type="button" class="album-info-btn" data-open-species="${esc(p.speciesId)}" data-lesson-id="${esc(lesson.id)}">
+                    觀察卡 →
+                  </button>
+                </div>
+                <p class="album-photo-cap">${esc(p.caption)}</p>
+              </figcaption>
+            </figure>`;
+        })
+        .join("");
+
+      wallEl.querySelectorAll("[data-wall-lightbox]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const items = filteredPhotos.map((p) => ({
+            title: `${p.photoNo ? `#${p.photoNo} ` : ""}${p.speciesName}`,
+            full: p.full,
+            caption: p.caption
+          }));
+          openLightbox(items, Number(el.dataset.wallLightbox));
+        });
+      });
+    }
 
     // Render Species Grid for THIS lesson
     const lessonSpeciesList = lesson.speciesIds
@@ -350,6 +438,13 @@ window.EcologyApp.boot("lessons", (store) => {
     const subTabBtn = e.target.closest("[data-lesson-subtab]");
     if (subTabBtn) {
       state.subTab = subTabBtn.dataset.lessonSubtab;
+      renderDetailView();
+      return;
+    }
+
+    const expandBtn = e.target.closest("#toggle-expand-photos");
+    if (expandBtn) {
+      state.expandAllPhotos = !state.expandAllPhotos;
       renderDetailView();
       return;
     }
