@@ -3,14 +3,12 @@
  * 全自動從全站課程與觀察卡題庫出題，未來新增生態課會自動擴充題目！
  *
  * 雙版本與難度設計：
- * 1. zhuyin  — 注音版（低年級 · 輕鬆難度）：
- *    全測驗自動標示台灣標準右側直排注音，維持親切友善難度（完整全圖、雙線索、分類提示、免費小提示）。
- * 2. advanced — 正常版（中高年級 · 進階挑戰）：
- *    不加注音，題目難度全面升級：
- *    - 同科／同分類高相似度混淆選項 ＋ 隱藏選項分類副標
- *    - 看圖模式：初始局部微距特寫鏡頭（點提示 -3 分可拉遠全圖）
- *    - 線索模式：僅給單一專業田野特徵線索（點提示 -3 分才解鎖第二線索）
- *    - 特有種模式：隱藏生物名稱、不給名詞解釋，純看影像判斷生態身世
+ * 1. zhuyin  — 注音輕鬆版（低年級推薦）：
+ *    僅在「答案選項與正解名稱」標示台灣標準右側直排注音，畫面清爽不雜亂；
+ *    維持親切友善難度（完整全圖、雙線索、分類提示、免費小提示），並附答案語音朗讀。
+ * 2. advanced — 正常進階版（中高年級挑戰）：
+ *    不加注音，題目難度全面升級（同科近似干擾、局部微距特寫、單一田野線索、盲測身世），
+ *    答案同樣提供語音朗讀按鈕可聽正確唸法。
  */
 window.EcologyApp.boot("quiz", (store) => {
   const { esc, openSpeciesModal } = window.EcologyApp;
@@ -19,14 +17,16 @@ window.EcologyApp.boot("quiz", (store) => {
   const STORAGE_KEY = "ecology_journal_quiz_records_v2";
   const EDITION_KEY = "ecology_journal_quiz_edition_v1";
 
+  const SPEAKER_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+
   const EDITIONS = [
     {
       id: "zhuyin",
       code: "ZHUYIN · 輕鬆難度",
       badge: "注音版",
       title: "注音輕鬆版（低年級推薦）",
-      desc: "全題目與選項皆附台灣標準直排注音，維持完整照片、雙重線索與免費小提示，輕鬆邊玩邊認字。",
-      features: ["全測驗台灣標準注音", "完整照片與分類提示", "免費偷看小提示"]
+      desc: "答案選項與正解皆附台灣標準直排注音與語音朗讀，畫面俐落不雜亂；維持完整照片、雙重線索與免費小提示。",
+      features: ["答案標示台灣注音", "語音朗讀按鈕", "維持輕鬆難度"]
     },
     {
       id: "advanced",
@@ -98,7 +98,7 @@ window.EcologyApp.boot("quiz", (store) => {
   } catch (_) {}
 
   const state = {
-    edition: savedEdition, // "zhuyin" (easy + bopomofo) | "advanced" (normal text + harder)
+    edition: savedEdition, // "zhuyin" (answers with bopomofo + easy) | "advanced" (no bopomofo + harder)
     mode: "photo",
     lessonScope: "all",
     topic: "all",
@@ -125,13 +125,90 @@ window.EcologyApp.boot("quiz", (store) => {
     return state.edition === "advanced";
   }
 
-  // Render text with Taiwan Zhuyin when in Zhuyin edition, otherwise safely escaped plain text
-  function zt(text, forceZhuyin = null) {
+  // Render Taiwan Zhuyin strictly for answer strings when Zhuyin mode is enabled
+  function ztAnswer(text, forceZhuyin = null) {
     const useZy = forceZhuyin === null ? isZhuyin() : forceZhuyin;
     if (window.EcologyZhuyin) {
       return window.EcologyZhuyin.toHtml(text, useZy);
     }
     return esc(text);
+  }
+
+  // ---------- Taiwanese Mandarin Speech Synthesis (Web Speech API) ----------
+  const supportsSpeech =
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof window.SpeechSynthesisUtterance === "function";
+
+  let cachedTwVoice = null;
+  let activeSpeakBtn = null;
+
+  function resolveTwVoice() {
+    if (!supportsSpeech) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const twVoices = voices.filter((v) => /zh[-_]TW/i.test(v.lang));
+    if (twVoices.length) {
+      return (
+        twVoices.find((v) => /Meijia|美佳|Google|HsiaoChen|Yating/i.test(v.name)) ||
+        twVoices[0]
+      );
+    }
+    return voices.find((v) => /^zh/i.test(v.lang)) || null;
+  }
+
+  if (supportsSpeech) {
+    cachedTwVoice = resolveTwVoice();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        cachedTwVoice = resolveTwVoice();
+      });
+    }
+  }
+
+  function stopSpeaking() {
+    if (supportsSpeech) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+    if (activeSpeakBtn) {
+      activeSpeakBtn.classList.remove("is-speaking");
+      activeSpeakBtn = null;
+    }
+  }
+
+  function speakText(text, btnEl = null) {
+    if (!supportsSpeech || !text) return;
+    stopSpeaking();
+
+    const clean = String(text).replace(/／/g, "、").trim();
+    if (!clean) return;
+
+    try {
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "zh-TW";
+      const voice = cachedTwVoice || resolveTwVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = isZhuyin() ? 0.86 : 0.94;
+      utter.pitch = 1.02;
+
+      if (btnEl) {
+        activeSpeakBtn = btnEl;
+        btnEl.classList.add("is-speaking");
+      }
+
+      const cleanup = () => {
+        if (btnEl) btnEl.classList.remove("is-speaking");
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+      };
+      utter.onend = cleanup;
+      utter.onerror = cleanup;
+
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      if (btnEl) btnEl.classList.remove("is-speaking");
+    }
   }
 
   // ---------- Gentle Web Audio Sound Effects (zero external files) ----------
@@ -375,7 +452,6 @@ window.EcologyApp.boot("quiz", (store) => {
 
       if (state.mode === "clue") {
         if (hard) {
-          // Harder: single technical field clue only (appearance or diet+habitat); second clue locked behind hint (-3 pts)
           const useDietClue = maskedDiet && maskedHabitat && Math.random() < 0.4;
           const hardPrimary = useDietClue
             ? `食性與棲地：${maskedDiet}；常出沒於${maskedHabitat}。`
@@ -407,7 +483,6 @@ window.EcologyApp.boot("quiz", (store) => {
         };
       }
 
-      // Photo mode
       if (hard) {
         const origins = ["center center", "45% 42%", "55% 45%", "50% 38%"];
         return {
@@ -494,11 +569,11 @@ window.EcologyApp.boot("quiz", (store) => {
     const mainBtn = document.getElementById("quiz-sound-toggle");
     const miniBtn = document.getElementById("quiz-sound-toggle-stage");
     if (mainBtn) {
-      mainBtn.innerHTML = zt(state.soundEnabled ? "音效：開" : "音效：關");
+      mainBtn.textContent = state.soundEnabled ? "音效：開" : "音效：關";
       mainBtn.setAttribute("aria-pressed", String(state.soundEnabled));
     }
     if (miniBtn) {
-      miniBtn.innerHTML = zt(state.soundEnabled ? "音效開" : "靜音");
+      miniBtn.textContent = state.soundEnabled ? "音效開" : "靜音";
       miniBtn.setAttribute("aria-pressed", String(state.soundEnabled));
     }
   }
@@ -513,28 +588,9 @@ window.EcologyApp.boot("quiz", (store) => {
   function renderLobby() {
     syncZhuyinBodyClass();
 
-    // Update Banner & Static Headings with Zhuyin when enabled
-    document.getElementById("quiz-banner-title").innerHTML = zt("自然小挑戰：猜猜這是誰？");
-    document.getElementById("quiz-banner-lead").innerHTML = zt(
-      isZhuyin()
-        ? "所有題目都是上課拍到的真實自然照片。已開啟台灣標準注音與輕鬆難度，一起來玩吧！"
-        : "所有題目皆取材自課堂實拍的真實自然影像。可自由切換「注音輕鬆版」或「正常進階挑戰版」，測試你能認出多少位台灣自然鄰居。"
-    );
-
-    document.getElementById("quiz-edition-heading").innerHTML = `STEP 01 · ${zt("選擇版本與難度")}`;
-    document.getElementById("quiz-mode-heading").innerHTML = `STEP 02 · ${zt("選擇挑戰玩法")}`;
-    document.getElementById("label-lesson-scope").innerHTML = zt("出題範圍");
-    document.getElementById("label-topic").innerHTML = zt("生物主題");
-    document.getElementById("label-count").innerHTML = zt("挑戰題數");
-    document.getElementById("pill-count-5").innerHTML = zt("5 題暖身");
-    document.getElementById("pill-count-10").innerHTML = zt("10 題挑戰");
-    document.getElementById("btn-start-quiz").innerHTML = `${zt("開始探險挑戰")} →`;
-    document.getElementById("btn-quiz-exit").innerHTML = `← ${zt("更換模式")}`;
-
-    // Edition Switcher Cards (Zhuyin card ALWAYS shows preview Zhuyin on its title so little kids recognize it immediately!)
+    // Keep lobby crisp & clean (no cluttered zhuyin on instructions)
     document.getElementById("quiz-edition-grid").innerHTML = EDITIONS.map((ed) => {
       const active = state.edition === ed.id;
-      const previewZy = ed.id === "zhuyin" ? true : isZhuyin();
       return `
         <button
           type="button"
@@ -545,17 +601,16 @@ window.EcologyApp.boot("quiz", (store) => {
         >
           <div class="qe-top">
             <span class="qe-code">${esc(ed.code)}</span>
-            <span class="qe-badge">${zt(ed.badge, previewZy)}</span>
+            <span class="qe-badge">${ed.id === "zhuyin" ? ztAnswer(ed.badge, true) : esc(ed.badge)}</span>
           </div>
-          <h2 class="qe-title">${zt(ed.title, previewZy)}</h2>
-          <p class="qe-desc">${zt(ed.desc, isZhuyin())}</p>
+          <h2 class="qe-title">${esc(ed.title)}</h2>
+          <p class="qe-desc">${esc(ed.desc)}</p>
           <div class="qe-features">
-            ${ed.features.map((f) => `<span class="qe-feat-chip">${zt(f, isZhuyin())}</span>`).join("")}
+            ${ed.features.map((f) => `<span class="qe-feat-chip">${esc(f)}</span>`).join("")}
           </div>
         </button>`;
     }).join("");
 
-    // Game Mode Cards
     document.getElementById("quiz-mode-grid").innerHTML = MODES.map((m) => {
       const active = state.mode === m.id;
       const desc = isHard() ? m.descHard : m.descEasy;
@@ -571,13 +626,12 @@ window.EcologyApp.boot("quiz", (store) => {
             <span class="qm-num">${m.num}</span>
             <span class="qm-badge">${esc(m.badge)}</span>
           </div>
-          <h2 class="qm-title">${zt(m.title)}</h2>
-          <p class="qm-desc">${zt(desc)}</p>
+          <h2 class="qm-title">${esc(m.title)}</h2>
+          <p class="qm-desc">${esc(desc)}</p>
           <span class="qm-tag">${esc(m.tag)}</span>
         </button>`;
     }).join("");
 
-    // Lesson Scope Dropdown (native <option> uses plain text)
     const scopeEl = document.getElementById("quiz-lesson-scope");
     scopeEl.innerHTML =
       `<option value="all" ${state.lessonScope === "all" ? "selected" : ""}>全部生態課堂（共 ${store.species.length} 種生物）</option>` +
@@ -591,12 +645,11 @@ window.EcologyApp.boot("quiz", (store) => {
         })
         .join("");
 
-    // Topic Pills
     document.getElementById("quiz-topic-pills").innerHTML = TOPICS.map((t) => {
       const active = state.topic === t.id;
       return `
         <button type="button" class="quiz-opt-pill ${active ? "active" : ""}" data-quiz-topic="${esc(t.id)}">
-          ${zt(t.label)}
+          ${esc(t.label)}
         </button>`;
     }).join("");
 
@@ -604,20 +657,18 @@ window.EcologyApp.boot("quiz", (store) => {
       btn.classList.toggle("active", Number(btn.dataset.qCount) === state.targetCount);
     });
 
-    // Pool Summary
     const pool = getFilteredPool();
     const infoEl = document.getElementById("quiz-pool-info");
     const startBtn = document.getElementById("btn-start-quiz");
     if (pool.length === 0) {
-      infoEl.innerHTML = `<span class="pool-warn">${zt("此篩選組合目前沒有題目，請切換課堂或生物主題。")}</span>`;
+      infoEl.innerHTML = `<span class="pool-warn">此篩選組合目前沒有題目，請切換課堂或生物主題。</span>`;
       startBtn.disabled = true;
     } else {
       const actualCount = Math.min(state.targetCount, pool.length);
-      infoEl.innerHTML = `${zt("目前題庫共有")} <strong>${pool.length}</strong> ${zt("種生物，本局將隨機抽出")} <strong>${actualCount}</strong> ${zt("題。")}`;
+      infoEl.innerHTML = `目前題庫共有 <strong>${pool.length}</strong> 種生物，本局將隨機抽出 <strong>${actualCount}</strong> 題。`;
       startBtn.disabled = false;
     }
 
-    // Personal Best for current edition
     const allRecs = loadRecords();
     const rec = allRecs[state.edition] || {};
     const recEl = document.getElementById("quiz-record-strip");
@@ -625,11 +676,11 @@ window.EcologyApp.boot("quiz", (store) => {
       recEl.classList.remove("hidden");
       const edLabel = isZhuyin() ? "注音輕鬆版戰績" : "正常進階版戰績";
       recEl.innerHTML = `
-        <span class="qr-label">PERSONAL BEST · ${zt(edLabel)}</span>
+        <span class="qr-label">PERSONAL BEST · ${esc(edLabel)}</span>
         <div class="qr-stats">
-          <span>${zt("已挑戰")} <strong>${rec.gamesPlayed}</strong> ${zt("局")}</span>
-          <span>${zt("最高正確率")} <strong>${rec.bestAccuracy}%</strong></span>
-          <span>${zt("最高連對")} <strong>${rec.bestStreak}</strong> ${zt("題")}</span>
+          <span>已挑戰 <strong>${rec.gamesPlayed}</strong> 局</span>
+          <span>最高正確率 <strong>${rec.bestAccuracy}%</strong></span>
+          <span>最高連對 <strong>${rec.bestStreak}</strong> 題</span>
         </div>`;
     } else {
       recEl.classList.add("hidden");
@@ -640,6 +691,7 @@ window.EcologyApp.boot("quiz", (store) => {
 
   // ---------- Stage Switching ----------
   function showStage(stageName) {
+    stopSpeaking();
     document.getElementById("quiz-banner").classList.toggle("hidden", stageName !== "lobby");
     document.getElementById("quiz-lobby").classList.toggle("hidden", stageName !== "lobby");
     document.getElementById("quiz-stage").classList.toggle("hidden", stageName !== "stage");
@@ -676,7 +728,7 @@ window.EcologyApp.boot("quiz", (store) => {
 
     const hudEd = document.getElementById("hud-edition");
     if (hudEd) {
-      hudEd.innerHTML = isZhuyin() ? zt("注音輕鬆版") : "進階挑戰版";
+      hudEd.textContent = isZhuyin() ? "注音輕鬆版" : "進階挑戰版";
       hudEd.classList.toggle("is-hard", isHard());
     }
 
@@ -693,25 +745,29 @@ window.EcologyApp.boot("quiz", (store) => {
 
     const modeMeta = MODES.find((m) => m.id === q.mode);
     const letters = ["A", "B", "C", "D"];
+    const sp = q.species;
+    const spShort = shortName(sp.name);
+    const cat = store.categoryMap[sp.category];
+    const origin = store.originStatuses[sp.origin];
 
     let visualHtml = "";
     if (q.mode === "clue") {
       visualHtml = `
         <div class="quiz-clue-stage ${state.answered ? "revealed" : ""}">
           <div class="quiz-clue-box">
-            <span class="quiz-clue-kicker">${q.hard ? "ADVANCED CLUE · 進階田野特徵" : `FIELD CLUE · ${zt("自然線索")}`}</span>
-            <p class="quiz-clue-main">「${zt(q.cluePrimary)}」</p>
-            ${q.clueSecondary ? `<p class="quiz-clue-sub">${zt(q.clueSecondary)}</p>` : ""}
+            <span class="quiz-clue-kicker">${q.hard ? "ADVANCED CLUE · 進階田野特徵" : "FIELD CLUE · 自然線索"}</span>
+            <p class="quiz-clue-main">「${esc(q.cluePrimary)}」</p>
+            ${q.clueSecondary ? `<p class="quiz-clue-sub">${esc(q.clueSecondary)}</p>` : ""}
           </div>
           ${
             state.answered && q.photo
               ? `<div class="quiz-reveal-photo">
-                  <img src="${esc(q.photo.thumb)}" alt="${esc(q.species.name)}" />
-                  <span class="quiz-reveal-tag">${zt("答案揭曉")}</span>
+                  <img src="${esc(q.photo.thumb)}" alt="${esc(sp.name)}" />
+                  <span class="quiz-reveal-tag">答案揭曉</span>
                 </div>`
               : `<div class="quiz-mystery-box" aria-hidden="true">
                   <span class="quiz-mystery-q">?</span>
-                  <span class="quiz-mystery-text">${zt("作答後揭曉真實影像")}</span>
+                  <span class="quiz-mystery-text">作答後揭曉真實影像</span>
                 </div>`
           }
         </div>`;
@@ -724,12 +780,32 @@ window.EcologyApp.boot("quiz", (store) => {
         if (q.hard && !state.answered && !state.hintShown) {
           captionHtml = `<div class="quiz-polaroid-name quiz-polaroid-mystery">BLIND ORIGIN TEST · 名稱已隱藏</div>`;
         } else {
-          captionHtml = `<div class="quiz-polaroid-name">${zt(shortName(q.species.name))}</div>`;
+          captionHtml = `
+            <div class="quiz-polaroid-name quiz-polaroid-name-row">
+              <span>${ztAnswer(spShort)}</span>
+              ${
+                supportsSpeech
+                  ? `<button type="button" class="inline-speak-btn" data-speak-text="${esc(spShort)}" aria-label="朗讀 ${esc(spShort)}" title="唸出名稱">${SPEAKER_SVG}</button>`
+                  : ""
+              }
+            </div>`;
         }
       } else {
-        captionHtml = `<div class="quiz-polaroid-name quiz-polaroid-mystery">${
-          state.answered ? zt(shortName(q.species.name)) : isZoomed ? "MACRO ZOOM · 局部特寫鏡頭" : "IDENTIFY SPECIMEN"
-        }</div>`;
+        if (state.answered) {
+          captionHtml = `
+            <div class="quiz-polaroid-name quiz-polaroid-name-row">
+              <span>${ztAnswer(spShort)}</span>
+              ${
+                supportsSpeech
+                  ? `<button type="button" class="inline-speak-btn" data-speak-text="${esc(spShort)}" aria-label="朗讀 ${esc(spShort)}" title="唸出名稱">${SPEAKER_SVG}</button>`
+                  : ""
+              }
+            </div>`;
+        } else {
+          captionHtml = `<div class="quiz-polaroid-name quiz-polaroid-mystery">${
+            isZoomed ? "MACRO ZOOM · 局部特寫鏡頭" : "IDENTIFY SPECIMEN"
+          }</div>`;
+        }
       }
 
       visualHtml = `
@@ -745,9 +821,7 @@ window.EcologyApp.boot("quiz", (store) => {
     }
 
     const lastAnswer = state.answered ? state.history[state.history.length - 1] : null;
-    const sp = q.species;
-    const cat = store.categoryMap[sp.category];
-    const origin = store.originStatuses[sp.origin];
+    const correctAnswerText = q.mode === "origin" ? origin.label : spShort;
 
     const hintBtnText = q.hard
       ? q.mode === "photo"
@@ -759,54 +833,71 @@ window.EcologyApp.boot("quiz", (store) => {
 
     document.getElementById("quiz-question-card").innerHTML = `
       <div class="quiz-q-header">
-        <span class="quiz-q-mode-pill">${modeMeta ? `${modeMeta.num} / ${zt(modeMeta.title)}` : ""}</span>
+        <span class="quiz-q-mode-pill">${modeMeta ? `${modeMeta.num} / ${esc(modeMeta.title)}` : ""}</span>
         ${
           !state.answered && !state.hintShown
-            ? `<button type="button" class="quiz-hint-btn ${q.hard ? "hint-btn-hard" : ""}" id="btn-show-hint">${zt(hintBtnText)}</button>`
+            ? `<button type="button" class="quiz-hint-btn ${q.hard ? "hint-btn-hard" : ""}" id="btn-show-hint">${esc(hintBtnText)}</button>`
             : ""
         }
       </div>
 
-      <h2 class="quiz-prompt">${zt(q.prompt)}</h2>
+      <h2 class="quiz-prompt">${esc(q.prompt)}</h2>
 
       ${visualHtml}
 
       ${
         state.hintShown && !state.answered
-          ? `<div class="quiz-hint-box">${zt(q.hint)}</div>`
+          ? `<div class="quiz-hint-box">${esc(q.hint)}</div>`
           : ""
       }
 
       <div class="quiz-choices-grid" role="group" aria-label="作答選項">
         ${q.options
           .map((opt, idx) => {
-            let cls = "quiz-choice-btn";
+            let itemCls = "quiz-choice-item";
+            let btnCls = "quiz-choice-btn";
             let statusIcon = "";
             if (state.answered) {
               if (opt.id === q.correctId) {
-                cls += " is-correct";
+                itemCls += " is-correct";
+                btnCls += " is-correct";
                 statusIcon = "✓";
               } else if (lastAnswer && opt.id === lastAnswer.pickedId) {
-                cls += " is-wrong";
+                itemCls += " is-wrong";
+                btnCls += " is-wrong";
                 statusIcon = "✕";
               } else {
-                cls += " is-dimmed";
+                itemCls += " is-dimmed";
+                btnCls += " is-dimmed";
               }
             }
             return `
-              <button
-                type="button"
-                class="${cls}"
-                data-pick-option="${esc(opt.id)}"
-                ${state.answered ? "disabled" : ""}
-              >
-                <span class="qc-letter">${letters[idx]}</span>
-                <span class="qc-text">
-                  <strong class="qc-label">${zt(opt.label)}</strong>
-                  ${opt.sub ? `<span class="qc-sub">${zt(opt.sub)}</span>` : ""}
-                </span>
-                ${statusIcon ? `<span class="qc-status">${statusIcon}</span>` : ""}
-              </button>`;
+              <div class="${itemCls}">
+                <button
+                  type="button"
+                  class="${btnCls}"
+                  data-pick-option="${esc(opt.id)}"
+                  ${state.answered ? "disabled" : ""}
+                >
+                  <span class="qc-letter">${letters[idx]}</span>
+                  <span class="qc-text">
+                    <strong class="qc-label">${ztAnswer(opt.label)}</strong>
+                    ${opt.sub ? `<span class="qc-sub">${esc(opt.sub)}</span>` : ""}
+                  </span>
+                  ${statusIcon ? `<span class="qc-status">${statusIcon}</span>` : ""}
+                </button>
+                ${
+                  supportsSpeech
+                    ? `<button
+                        type="button"
+                        class="qc-speak-btn"
+                        data-speak-text="${esc(opt.label)}"
+                        aria-label="播放答案唸法：${esc(opt.label)}"
+                        title="播放聲音：${esc(opt.label)}"
+                      >${SPEAKER_SVG}</button>`
+                    : ""
+                }
+              </div>`;
           })
           .join("")}
       </div>
@@ -815,27 +906,35 @@ window.EcologyApp.boot("quiz", (store) => {
         state.answered && lastAnswer
           ? `<div class="quiz-feedback-panel ${lastAnswer.isCorrect ? "fb-correct" : "fb-wrong"}">
               <div class="qfb-head">
-                <strong class="qfb-headline">
+                <div class="qfb-headline-wrap">
+                  <strong class="qfb-headline">
+                    ${
+                      lastAnswer.isCorrect
+                        ? `${esc(lastAnswer.message)} 正解：「${ztAnswer(correctAnswerText)}」`
+                        : `${esc(lastAnswer.message)} 正解是「${ztAnswer(correctAnswerText)}」`
+                    }
+                  </strong>
                   ${
-                    lastAnswer.isCorrect
-                      ? zt(lastAnswer.message)
-                      : `${zt(lastAnswer.message)} ${zt("正解是")}「${zt(
-                          q.mode === "origin" ? origin.label : shortName(sp.name)
-                        )}」`
+                    supportsSpeech
+                      ? `<button type="button" class="qfb-speak-btn" data-speak-text="${esc(correctAnswerText)}" aria-label="朗讀正確答案 ${esc(correctAnswerText)}" title="唸出正確答案">
+                          ${SPEAKER_SVG}
+                          <span>唸出答案</span>
+                        </button>`
+                      : ""
                   }
-                </strong>
+                </div>
                 <div class="qfb-badges">
-                  ${cat ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${zt(cat.label)}</span>` : ""}
-                  ${origin ? `<span class="origin-badge ${origin.className}">${zt(origin.label)}</span>` : ""}
+                  ${cat ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${esc(cat.label)}</span>` : ""}
+                  ${origin ? `<span class="origin-badge ${origin.className}">${esc(origin.label)}</span>` : ""}
                 </div>
               </div>
-              <p class="qfb-fact"><strong>${zt("你知道嗎？")}</strong> ${zt(sp.funFact || sp.shortHook)}</p>
+              <p class="qfb-fact"><strong>你知道嗎？</strong> ${esc(sp.funFact || sp.shortHook)}</p>
               <div class="qfb-actions">
                 <button type="button" class="btn btn-secondary" data-open-species="${esc(sp.id)}">
-                  ${zt("檢視完整規格檔案")}
+                  檢視完整規格檔案
                 </button>
                 <button type="button" class="btn btn-signal" id="btn-next-question">
-                  ${num < total ? `${zt("下一題")} →` : `${zt("檢視探險成績單")} →`}
+                  ${num < total ? "下一題 →" : "檢視探險成績單 →"}
                 </button>
               </div>
             </div>`
@@ -849,6 +948,7 @@ window.EcologyApp.boot("quiz", (store) => {
     const q = state.questions[state.currentIndex];
     if (!q) return;
 
+    stopSpeaking();
     const isCorrect = optionId === q.correctId;
     state.answered = true;
 
@@ -878,6 +978,7 @@ window.EcologyApp.boot("quiz", (store) => {
   }
 
   function nextQuestion() {
+    stopSpeaking();
     if (state.currentIndex + 1 < state.questions.length) {
       state.currentIndex += 1;
       state.answered = false;
@@ -900,68 +1001,76 @@ window.EcologyApp.boot("quiz", (store) => {
     showStage("result");
 
     const edRibbon = isZhuyin()
-      ? `FIELD EXPLORER CREDENTIAL · ${zt("注音輕鬆版")}`
+      ? "FIELD EXPLORER CREDENTIAL · 注音輕鬆版"
       : "FIELD EXPLORER CREDENTIAL · 進階挑戰版";
 
     document.getElementById("quiz-result").innerHTML = `
       <div class="journal-card quiz-cert-card">
-        <div class="cert-ribbon">${edRibbon}</div>
+        <div class="cert-ribbon">${esc(edRibbon)}</div>
         <div class="cert-rank-code">${esc(rank.code)}</div>
-        <h2 class="cert-rank-title">${zt(rank.title)}</h2>
-        <p class="cert-rank-msg">${zt(rank.msg)}</p>
+        <h2 class="cert-rank-title">${esc(rank.title)}</h2>
+        <p class="cert-rank-msg">${esc(rank.msg)}</p>
 
         <div class="cert-stats-grid">
           <div class="cert-stat-box">
             <span class="cert-stat-num">${state.correctCount} / ${total}</span>
-            <span class="cert-stat-label">${zt("答對題數")}</span>
+            <span class="cert-stat-label">答對題數</span>
           </div>
           <div class="cert-stat-box">
             <span class="cert-stat-num">${accuracy}%</span>
-            <span class="cert-stat-label">${zt("正確率")}</span>
+            <span class="cert-stat-label">正確率</span>
           </div>
           <div class="cert-stat-box">
             <span class="cert-stat-num">${state.score}</span>
-            <span class="cert-stat-label">${zt("總得分")}</span>
+            <span class="cert-stat-label">總得分</span>
           </div>
           <div class="cert-stat-box">
             <span class="cert-stat-num">${state.bestStreak}</span>
-            <span class="cert-stat-label">${zt("最高連對")}</span>
+            <span class="cert-stat-label">最高連對</span>
           </div>
         </div>
 
         <div class="cert-actions">
           <button type="button" class="btn btn-signal" id="btn-play-again">
-            ${zt("再玩一局（換新題目）")}
+            再玩一局（換新題目）
           </button>
           <button type="button" class="btn btn-ghost-light" id="btn-back-lobby">
-            ${zt("更換玩法或版本")}
+            更換玩法或版本
           </button>
         </div>
       </div>
 
       <div class="journal-card quiz-review-panel">
         <div class="panel-header">
-          <h3 class="panel-title">${zt("本局遇見的自然鄰居回顧")}</h3>
-          <span class="panel-hint">${zt("點擊任一物種即可檢視完整規格檔案")}</span>
+          <h3 class="panel-title">本局遇見的自然鄰居回顧</h3>
+          <span class="panel-hint">點擊物種可檢視規格檔案，或按喇叭聽唸法</span>
         </div>
         <div class="quiz-review-grid">
           ${state.history
             .map((h, i) => {
               const sp = h.question.species;
+              const nameClean = shortName(sp.name);
               const thumb = h.question.photo?.thumb || sp.photos?.[0]?.thumb || "";
               const origin = store.originStatuses[sp.origin];
               return `
-                <button type="button" class="quiz-review-item ${h.isCorrect ? "rev-ok" : "rev-miss"}" data-open-species="${esc(sp.id)}">
-                  <span class="rev-thumb">
-                    ${thumb ? `<img src="${esc(thumb)}" alt="${esc(sp.name)}" loading="lazy" />` : ""}
-                    <span class="rev-mark">${h.isCorrect ? "✓" : "✕"}</span>
-                  </span>
-                  <span class="rev-info">
-                    <span class="rev-qno">Q${String(i + 1).padStart(2, "0")} · ${origin ? zt(origin.short) : ""}</span>
-                    <strong class="rev-name">${zt(shortName(sp.name))}</strong>
-                    <span class="rev-link">${zt("檢視檔案")} →</span>
-                  </span>
-                </button>`;
+                <div class="quiz-review-row ${h.isCorrect ? "rev-ok" : "rev-miss"}">
+                  <button type="button" class="quiz-review-item ${h.isCorrect ? "rev-ok" : "rev-miss"}" data-open-species="${esc(sp.id)}">
+                    <span class="rev-thumb">
+                      ${thumb ? `<img src="${esc(thumb)}" alt="${esc(sp.name)}" loading="lazy" />` : ""}
+                      <span class="rev-mark">${h.isCorrect ? "✓" : "✕"}</span>
+                    </span>
+                    <span class="rev-info">
+                      <span class="rev-qno">Q${String(i + 1).padStart(2, "0")} · ${origin ? esc(origin.short) : ""}</span>
+                      <strong class="rev-name">${ztAnswer(nameClean)}</strong>
+                      <span class="rev-link">檢視檔案 →</span>
+                    </span>
+                  </button>
+                  ${
+                    supportsSpeech
+                      ? `<button type="button" class="rev-speak-btn" data-speak-text="${esc(nameClean)}" aria-label="朗讀 ${esc(nameClean)}" title="播放聲音">${SPEAKER_SVG}</button>`
+                      : ""
+                  }
+                </div>`;
             })
             .join("")}
         </div>
@@ -976,6 +1085,13 @@ window.EcologyApp.boot("quiz", (store) => {
   });
 
   document.addEventListener("click", (e) => {
+    const speakBtn = e.target.closest("[data-speak-text]");
+    if (speakBtn) {
+      e.stopPropagation();
+      speakText(speakBtn.dataset.speakText, speakBtn);
+      return;
+    }
+
     const edBtn = e.target.closest("[data-quiz-edition]");
     if (edBtn) {
       state.edition = edBtn.dataset.quizEdition;
