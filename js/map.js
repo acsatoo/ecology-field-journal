@@ -140,7 +140,7 @@ window.EcologyApp.boot("map", (store) => {
             造訪 <strong>${stats.visitCount}</strong> 次 · 記錄 <strong>${stats.speciesCount}</strong> 種物種
           </div>
           <div style="margin-top:8px;">
-            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#D14926; font-weight:700; font-size:12px;">檢視此地物種 →</a>
+            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#0071E3; font-weight:700; font-size:12px;">檢視此地物種 ›</a>
           </div>
         </div>`
       );

@@ -219,10 +219,14 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="index.html" class="brand">
-              <span class="brand-mark" aria-hidden="true">自然</span>
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+              </span>
               <div class="brand-text">
                 <span class="brand-title">${esc(store.site.title)}</span>
-                <span class="brand-sub">FIELD MAGAZINE · TAIWAN</span>
               </div>
             </a>
             <nav class="main-nav" aria-label="主導覽">
@@ -412,19 +416,19 @@
 
           <div class="spec-grid">
             <div class="spec-item">
-              <span class="spec-label">01 / 外觀特徵</span>
+              <span class="spec-label">外觀特徵</span>
               <p class="spec-value">${esc(sp.appearance)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">02 / 食性與角色</span>
+              <span class="spec-label">食性與角色</span>
               <p class="spec-value">${esc(sp.diet)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">03 / 棲地環境</span>
+              <span class="spec-label">棲地環境</span>
               <p class="spec-value">${esc(sp.habitat)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">04 / 出沒季節</span>
+              <span class="spec-label">出沒季節</span>
               <p class="spec-value">${esc(sp.season)}</p>
             </div>
           </div>

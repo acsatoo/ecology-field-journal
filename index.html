@@ -3,112 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小小自然探險誌｜台灣戶外自然採集特輯</title>
-  <meta name="description" content="親子與師生共讀的每月戶外生態觀察雜誌：自然採集封面特輯、跨課程生物圖鑑、探險足跡地圖與趣味自然小挑戰。" />
+  <title>小小自然探險誌｜台灣生態田野檔案</title>
+  <meta name="description" content="親子與師生共讀的每月戶外生態觀察檔案：Apple Bento 模組化總覽、高解析微距實拍、跨課程物種圖鑑、探險地圖與自然小挑戰。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215-v4" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261215-v5" />
 </head>
 <body class="page-home">
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Section 1: BRUTUS / POPEYE Magazine Cover Feature Spread -->
-    <section class="zine-cover-section" aria-label="本期自然採集封面特輯">
+    <!-- Section 1: Apple Keynote Centered Hero + Widescreen Cinema Stage -->
+    <section class="keynote-hero" aria-label="生態影像主舞台">
       <div class="container">
-        <div class="zine-issue-bar">
+        <div class="keynote-header">
+          <div class="keynote-kicker">TAIWAN FIELD ARCHIVE · 2024 — 2026</div>
+          <h1 class="keynote-title" id="hero-title">小小自然探險手帳</h1>
+          <p class="keynote-subtitle" id="hero-subtitle"></p>
+          <div class="keynote-actions">
+            <a href="lessons.html" class="btn btn-signal">探索探險紀錄</a>
+            <a href="quiz.html" class="btn btn-ghost-light">自然小挑戰 ›</a>
+          </div>
+        </div>
+
+        <div class="keynote-stage-wrap">
+          <div class="keynote-stage" id="keynote-stage" title="點擊全螢幕檢視高解析原圖">
+            <div class="keynote-stage-scrim" aria-hidden="true"></div>
+            <div class="keynote-stage-overlay">
+              <button type="button" class="stage-species-info" id="stage-species-info" title="開啟物種圖鑑卡">
+                <span class="stage-species-tag" id="stage-species-tag"></span>
+                <span class="stage-species-name" id="stage-species-name"></span>
+                <span class="stage-species-sci" id="stage-species-sci"></span>
+              </button>
+              <div class="dynamic-pill-bar" id="dynamic-pill-bar" aria-label="切換精選生態微距照"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Signature Apple Keynote 6-Tile Asymmetric Bento Grid -->
+    <section class="bento-section" aria-label="重點亮點總覽">
+      <div class="container">
+        <div class="apple-section-head">
           <div>
-            <span class="issue-pill-tag">SPECIAL FEATURE</span>
-            <span>台灣戶外自然採集特輯 · TAIWAN FIELD MAGAZINE</span>
+            <div class="apple-kicker">THE HIGHLIGHTS</div>
+            <h2 class="apple-heading-lg">一目了然的自然觀察總覽。</h2>
           </div>
-          <span id="zine-issue-meta">ISSUE NO.06 · 2024 — 2026</span>
+          <p class="apple-heading-sub">六個互動 Bento 模組整合最新出隊、全站生物統計、足跡地圖與趣味測驗，點一下就能直達。</p>
         </div>
 
-        <div class="zine-cover-grid">
-          <!-- Left: Framed Magazine Cover Print + Vertical Ribbon + Contact Tabs -->
-          <div class="zine-photo-column">
-            <div class="zine-cover-frame">
-              <span class="zine-cover-sticker" id="zine-cover-sticker">COVER 01 / 03</span>
-              <span class="zine-vertical-ribbon" id="zine-vertical-ribbon">台灣特有種特寫</span>
-
-              <div class="zine-viewport" id="zine-viewport" title="點擊全螢幕欣賞高解析原圖"></div>
-
-              <div class="zine-photo-caption-bar">
-                <button type="button" class="zine-cap-btn" id="zine-cap-btn" title="翻開這隻生物的圖鑑檔案">
-                  <span class="zine-cap-tag" id="zine-cap-tag">COVER PHOTO</span>
-                  <span class="zine-cap-name" id="zine-cap-name"></span>
-                  <span class="zine-cap-sub" id="zine-cap-sub"></span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 3 Tactile Magazine Thumbnail Switcher Tabs -->
-            <div class="zine-slide-tabs" id="zine-slide-tabs" aria-label="切換封面特寫照片"></div>
-          </div>
-
-          <!-- Right: Editorial Headline, Intro & Built-in Magazine Table of Contents -->
-          <div class="zine-editorial-col">
-            <div class="zine-vol-badge" id="zine-vol-badge">Issue No. 06 · Field Journal</div>
-            <h1 class="zine-headline" id="hero-title">小小自然探險手帳</h1>
-            <p class="zine-deck" id="hero-subtitle"></p>
-
-            <!-- Built-in Magazine Table of Contents (replaces generic KPI row) -->
-            <div class="zine-toc-box">
-              <div class="zine-toc-header">
-                <span class="zine-toc-title">Contents</span>
-                <span class="zine-toc-sub">本期收錄 · ARCHIVE INDEX</span>
-              </div>
-              <div class="zine-toc-list" id="zine-toc-list"></div>
-            </div>
-
-            <div class="zine-cover-actions">
-              <a href="lessons.html" class="btn btn-signal" id="zine-latest-cta">翻開探險紀錄 →</a>
-              <a href="quiz.html" class="btn btn-secondary">來玩自然小挑戰</a>
-            </div>
-          </div>
-        </div>
+        <div class="bento-grid" id="bento-grid"></div>
       </div>
     </section>
 
-    <!-- Section 2: Warm Kraft Paper — Four Magazine Chapters -->
-    <section class="showroom-section section-kraft">
+    <!-- Section 3: Apple Ceramic Light — Latest Expedition Photo Reel -->
+    <section class="apple-light-section" aria-label="最新一次出隊精選影像">
       <div class="container">
-        <div class="editorial-heading">
-          <div class="section-kicker">CHAPTER INDEX · 單元目錄</div>
-          <div class="heading-split">
-            <h2 class="section-title">四大自然觀察單元</h2>
-            <p class="section-lead">像翻閱一本用心編排的戶外自然雜誌，將每次出隊相簿、跨堂生物圖鑑、探險地圖與趣味小測驗各自成章。</p>
+        <div class="apple-section-head">
+          <div>
+            <div class="apple-kicker">LATEST EXPEDITION</div>
+            <h2 class="apple-heading-lg">最新一次田野實拍。</h2>
           </div>
+          <p class="apple-heading-sub">精選最近一場戶外生態課的高解析微距瞬間，點選任一影像即可全螢幕欣賞細節。</p>
         </div>
-        <div class="arch-portal-grid" id="portal-cards"></div>
-      </div>
-    </section>
 
-    <!-- Section 3: Bright Cream Stock — Feature Story Spread (Latest Lesson) -->
-    <section class="showroom-section section-bright">
-      <div class="container">
-        <div class="editorial-heading">
-          <div class="section-kicker">FEATURE STORY · 最新出隊紀實</div>
-          <div class="heading-split">
-            <h2 class="section-title">最新一次田野紀錄</h2>
-            <p class="section-lead">精選最新一堂戶外生態課的精彩觀察筆記與實拍印樣；點選任一張照片可進入暗房全螢幕放大檢視。</p>
-          </div>
-        </div>
         <div id="latest-lesson-spotlight"></div>
       </div>
     </section>
 
-    <!-- Section 4: Warm Paper — Illustrated Field Guide Plates -->
-    <section class="showroom-section section-paper">
+    <!-- Section 4: Space Black — Curated Taiwan Endemic Showcase -->
+    <section class="apple-dark-section" aria-label="台灣特有種精選">
       <div class="container">
-        <div class="editorial-heading">
-          <div class="section-kicker">PICTURE BOOK · 圖鑑特選</div>
-          <div class="heading-split">
-            <h2 class="section-title">珍稀與代表物種精選</h2>
-            <p class="section-lead">從歷次出隊中挑出最具代表性的台灣特有種與森林小精靈，點擊圖鑑卡片就能展開完整生態檔案。</p>
+        <div class="apple-section-head">
+          <div>
+            <div class="apple-kicker apple-kicker-orange">TAIWAN ENDEMIC</div>
+            <h2 class="apple-heading-lg">珍稀與代表物種精選。</h2>
           </div>
+          <p class="apple-heading-sub">來自台灣溪谷、山城與埤塘的特有種與珍貴自然鄰居，點擊卡片立即翻開完整生態檔案。</p>
         </div>
+
         <div class="specimen-showcase-grid" id="specimen-showcase"></div>
       </div>
     </section>
@@ -116,8 +91,8 @@
 
   <div id="site-footer-mount"></div>
 
-  <script src="data/site-config.js?v=20261215-v4"></script>
-  <script src="js/common.js?v=20261215-v4"></script>
-  <script src="js/home.js?v=20261215-v4"></script>
+  <script src="data/site-config.js?v=20261215-v5"></script>
+  <script src="js/common.js?v=20261215-v5"></script>
+  <script src="js/home.js?v=20261215-v5"></script>
 </body>
 </html>
