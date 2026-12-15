@@ -38,12 +38,13 @@
 
   // Dynamically load each independent lesson script in order
   function loadLessonScripts(files) {
+    const ver = CONFIG.assetVersion ? `?v=${encodeURIComponent(CONFIG.assetVersion)}` : "";
     return files.reduce((chain, src) => {
       return chain.then(
         () =>
           new Promise((resolve) => {
             const script = document.createElement("script");
-            script.src = src;
+            script.src = src.includes("?") ? src : `${src}${ver}`;
             script.onload = () => resolve();
             script.onerror = () => {
               console.warn("無法載入課程檔案：", src);
