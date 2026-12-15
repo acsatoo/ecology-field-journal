@@ -3588,6 +3588,274 @@ button {
   color: var(--accent-signal);
 }
 
+/* ---------- Quiz Edition Picker (Zhuyin Easy vs. Standard Advanced) ---------- */
+.quiz-edition-heading {
+  font-family: var(--font-tech);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.quiz-edition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.quiz-edition-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 22px 24px;
+  cursor: pointer;
+  border: 1.5px solid var(--line-light);
+  background: var(--bg-pure);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+
+.quiz-edition-card:hover {
+  border-color: var(--ink-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.quiz-edition-card.active {
+  border-color: var(--accent-signal);
+  box-shadow: inset 0 0 0 1px var(--accent-signal), var(--shadow-lift);
+  background: var(--accent-signal-soft);
+}
+
+.quiz-edition-card.edition-zhuyin.active {
+  border-color: var(--accent-forest);
+  box-shadow: inset 0 0 0 1px var(--accent-forest), var(--shadow-lift);
+  background: var(--accent-forest-soft);
+}
+
+.qe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.qe-code {
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.qe-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-stone);
+  border: 1px solid var(--line-light-strong);
+  color: var(--ink-primary);
+}
+
+.quiz-edition-card.active .qe-badge {
+  background: var(--accent-signal);
+  border-color: var(--accent-signal);
+  color: #fff;
+}
+
+.quiz-edition-card.edition-zhuyin.active .qe-badge {
+  background: var(--accent-forest);
+  border-color: var(--accent-forest);
+  color: #fff;
+}
+
+.qe-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.qe-desc {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.72;
+  flex: 1;
+}
+
+.qe-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.qe-feat-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-pure);
+  border: 1px solid var(--line-light);
+  color: var(--ink-secondary);
+}
+
+/* HUD Edition Badge & Advanced Macro Zoom Lens */
+.quiz-hud-edition {
+  background: var(--accent-forest-soft);
+  border-color: var(--accent-forest);
+  color: var(--accent-forest);
+  font-weight: 700;
+}
+
+.quiz-hud-edition.is-hard {
+  background: var(--accent-signal-soft);
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+}
+
+.quiz-polaroid-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: #0b100d;
+}
+
+.quiz-polaroid-frame img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-polaroid-zoom .quiz-polaroid-frame img {
+  transform: scale(1.48);
+}
+
+.quiz-zoom-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(14, 20, 17, 0.85);
+  color: #f4f3ee;
+  border: 1px solid rgba(212, 98, 43, 0.7);
+  font-family: var(--font-tech);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+}
+
+.hint-btn-hard {
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+}
+
+.hint-btn-hard:hover {
+  background: var(--accent-signal);
+  color: #fff;
+}
+
+/* ---------- Authentic Taiwan Right-Side Vertical Zhuyin Typography ---------- */
+.zy-ch {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  margin-right: 0.1em;
+  line-height: 1.2;
+}
+
+.zy-han {
+  display: inline-block;
+  line-height: 1.1;
+}
+
+.zy-bpmf {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1px;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1;
+  color: currentColor;
+  opacity: 0.84;
+  user-select: none;
+}
+
+.zy-syms {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: max(0.36em, 9px);
+  line-height: 0.96;
+  letter-spacing: 0;
+}
+
+.zy-s {
+  display: block;
+}
+
+.zy-dot {
+  display: block;
+  font-size: 0.95em;
+  line-height: 0.55;
+  margin-bottom: 1px;
+}
+
+.zy-tone {
+  display: inline-block;
+  font-size: max(0.36em, 9px);
+  line-height: 1;
+  margin-left: 0.5px;
+  transform: translateY(-0.08em);
+}
+
+/* Comfortable kid-friendly spacing when Zhuyin mode is active */
+.quiz-zhuyin-mode .quiz-prompt,
+.quiz-zhuyin-mode .quiz-clue-main,
+.quiz-zhuyin-mode .quiz-clue-sub,
+.quiz-zhuyin-mode .quiz-hint-box,
+.quiz-zhuyin-mode .qfb-headline,
+.quiz-zhuyin-mode .qfb-fact,
+.quiz-zhuyin-mode .qe-desc,
+.quiz-zhuyin-mode .qm-desc,
+.quiz-zhuyin-mode .cert-rank-msg,
+.quiz-zhuyin-mode .section-lead {
+  line-height: 2.05;
+}
+
+.quiz-zhuyin-mode .quiz-prompt {
+  font-size: clamp(1.32rem, 2.2vw, 1.62rem);
+}
+
+.quiz-zhuyin-mode .qc-label {
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.quiz-zhuyin-mode .qc-sub {
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+
+.quiz-zhuyin-mode .quiz-clue-main {
+  font-size: 1.08rem;
+}
+
+.quiz-zhuyin-mode .qfb-fact {
+  font-size: 0.98rem;
+}
+
+.quiz-zhuyin-mode .rev-name {
+  white-space: normal;
+  line-height: 1.6;
+}
+
 /* ==========================================================================
    FOOTER (Dark Architectural Base)
    ========================================================================== */
@@ -3691,6 +3959,7 @@ button {
     padding-left: 16px;
   }
 
+  .quiz-edition-grid,
   .quiz-mode-grid,
   .quiz-clue-stage,
   .spec-grid,

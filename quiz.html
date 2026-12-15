@@ -4,21 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>自然小挑戰｜小小自然探險手帳</title>
-  <meta name="description" content="給國小生的趣味自然生態小測驗：看圖猜猜這是什麼蟲、生態線索大偵探、台灣特有種與外來客大考驗！" />
+  <meta name="description" content="給國小生的趣味自然生態小測驗：提供低年級注音輕鬆版與中高年級進階挑戰版，含看圖猜蟲、生態線索大偵探與特有種考驗！" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215-v2r" />
+  <link rel="stylesheet" href="styles.css?v=20261215-v2q" />
 </head>
 <body>
   <div id="site-header-mount"></div>
 
-  <main>
+  <main id="quiz-main">
     <section class="page-banner" id="quiz-banner">
       <div class="container">
         <div class="section-kicker">FIELD IDENTIFICATION CHALLENGE</div>
-        <h1 class="page-title">自然小挑戰：猜猜這是誰？</h1>
-        <p class="section-lead">所有題目皆取材自課堂實拍的真實自然影像。選擇一種模式，測試你能認出多少位台灣自然鄰居。</p>
+        <h1 class="page-title" id="quiz-banner-title">自然小挑戰：猜猜這是誰？</h1>
+        <p class="section-lead" id="quiz-banner-lead">所有題目皆取材自課堂實拍的真實自然影像。可自由切換「注音輕鬆版」或「正常進階挑戰版」，測試你能認出多少位台灣自然鄰居。</p>
       </div>
     </section>
 
@@ -26,25 +26,32 @@
       <div class="container">
         <!-- Stage 1: Game Mode Lobby -->
         <div id="quiz-lobby">
+          <!-- Edition & Difficulty Switcher (Zhuyin Easy vs Normal Advanced) -->
+          <div class="quiz-edition-section">
+            <div class="quiz-edition-heading" id="quiz-edition-heading">STEP 01 · 選擇版本與難度</div>
+            <div class="quiz-edition-grid" id="quiz-edition-grid" role="radiogroup" aria-label="選擇注音與難度版本"></div>
+          </div>
+
+          <div class="quiz-edition-heading" id="quiz-mode-heading" style="margin-top: 26px;">STEP 02 · 選擇挑戰玩法</div>
           <div class="quiz-mode-grid" id="quiz-mode-grid" role="radiogroup" aria-label="選擇遊戲模式"></div>
 
           <div class="journal-card quiz-settings-panel">
             <div class="quiz-settings-row">
               <div class="quiz-setting-group">
-                <label class="quiz-setting-label" for="quiz-lesson-scope">出題範圍</label>
+                <label class="quiz-setting-label" for="quiz-lesson-scope" id="label-lesson-scope">出題範圍</label>
                 <select id="quiz-lesson-scope" class="select-control quiz-scope-select"></select>
               </div>
 
               <div class="quiz-setting-group">
-                <span class="quiz-setting-label">生物主題</span>
+                <span class="quiz-setting-label" id="label-topic">生物主題</span>
                 <div class="quiz-pill-group" id="quiz-topic-pills"></div>
               </div>
 
               <div class="quiz-setting-group">
-                <span class="quiz-setting-label">挑戰題數</span>
+                <span class="quiz-setting-label" id="label-count">挑戰題數</span>
                 <div class="quiz-pill-group" id="quiz-count-pills">
-                  <button type="button" class="quiz-opt-pill" data-q-count="5">5 題暖身</button>
-                  <button type="button" class="quiz-opt-pill active" data-q-count="10">10 題挑戰</button>
+                  <button type="button" class="quiz-opt-pill" data-q-count="5" id="pill-count-5">5 題暖身</button>
+                  <button type="button" class="quiz-opt-pill active" data-q-count="10" id="pill-count-10">10 題挑戰</button>
                 </div>
               </div>
             </div>
@@ -72,6 +79,7 @@
               ← 更換模式
             </button>
             <div class="quiz-hud-stats">
+              <span class="quiz-hud-pill quiz-hud-edition" id="hud-edition"></span>
               <span class="quiz-hud-pill" id="hud-progress">01 / 10</span>
               <span class="quiz-hud-pill quiz-hud-score" id="hud-score">0 PTS</span>
               <span class="quiz-hud-pill quiz-hud-streak hidden" id="hud-streak">連對 0 題</span>
@@ -94,8 +102,9 @@
 
   <div id="site-footer-mount"></div>
 
-  <script src="data/site-config.js?v=20261215-v2r"></script>
-  <script src="js/common.js?v=20261215-v2r"></script>
-  <script src="js/quiz.js?v=20261215-v2r"></script>
+  <script src="data/site-config.js?v=20261215-v2q"></script>
+  <script src="data/zhuyin-dict.js?v=20261215-v2q"></script>
+  <script src="js/common.js?v=20261215-v2q"></script>
+  <script src="js/quiz.js?v=20261215-v2q"></script>
 </body>
 </html>

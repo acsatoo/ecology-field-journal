@@ -8,7 +8,7 @@
  */
 
 window.ECOLOGY_CONFIG = {
-  assetVersion: "20261215-v2r",
+  assetVersion: "20261215-v2q",
 
   site: {
     title: "小小自然探險手帳",
