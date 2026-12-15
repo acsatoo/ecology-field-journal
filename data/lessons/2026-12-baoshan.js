@@ -1,5 +1,5 @@
 /**
- * 獨立課程資料檔：第 06 堂｜2026.12.13 新竹寶山小西湖生態課
+ * 獨立課程資料檔：第 07 堂｜2026.12.13 新竹寶山小西湖生態課
  *
  * 照片來源支援兩種方式：
  * 1. pCloud 獨立分享資料夾：設定 pcloudCode，照片填入 fileid
@@ -20,7 +20,7 @@
 
   window.ECOLOGY_LESSONS.push({
     id: "2026-12-baoshan",
-    number: 6,
+    number: 7,
     date: "2026-12-13",
     monthLabel: "2026 年 12 月",
     timeRange: "上午 10:20 – 11:40",
