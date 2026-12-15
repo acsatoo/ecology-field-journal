@@ -1,20 +1,17 @@
 /**
- * 首頁（index.html）邏輯 — 方向 4：Apple 產品發表會 Bento 模組風
- * - Apple Keynote 置中主舞台 ＋ 浮動膠囊切換列
- * - 標誌性 6 格不對稱深鈦黑 Bento Grid（最新出隊、85 種物種、測驗、場次、地點、極危特有種）
- * - 淺灰陶瓷底最新出隊精選影像牆
- * - 深黑台灣特有種精選展示卡
+ * 首頁（index.html）邏輯 — 戶外探險車展廳風格 (Rivian / Land Rover × NatGeo)
+ * - 滿版 3 組微距大圖輪播 Hero ＋ 底部細線規格數據條
+ * - 四大單元建築格線索引
+ * - 深墨展廳最新田野紀錄與 6 張發光微距影像牆
+ * - 珍稀與代表物種精選
  */
 window.EcologyApp.boot("home", (store) => {
-  const { esc, openLightbox, openSpeciesModal } = window.EcologyApp;
+  const { esc, openLightbox } = window.EcologyApp;
   document.title = `${store.site.title}｜台灣生態田野檔案`;
 
   const latest = store.lessons[0];
 
-  document.getElementById("hero-title").textContent = store.site.title;
-  document.getElementById("hero-subtitle").textContent = store.site.subtitle;
-
-  // 1. Apple Keynote Widescreen Stage + Floating Dynamic Pill Switcher
+  // 1. Full-Bleed 3-Slide Cinema Hero
   const heroCandidates = [
     { id: "euphaea-formosa", tag: "台灣特有種 · 坪林北勢溪" },
     { id: "nuphar-shimadae", tag: "國家極危 · 台灣特有種" },
@@ -29,7 +26,6 @@ window.EcologyApp.boot("home", (store) => {
       return {
         id: sp.id,
         name: sp.name.split("（")[0],
-        scientificName: sp.scientificName || "",
         tag: c.tag,
         image: sp.photos[0].full || sp.photos[0].thumb
       };
@@ -37,194 +33,139 @@ window.EcologyApp.boot("home", (store) => {
     .filter(Boolean)
     .slice(0, 3);
 
-  const stageEl = document.getElementById("keynote-stage");
-  const pillBarEl = document.getElementById("dynamic-pill-bar");
-  const tagEl = document.getElementById("stage-species-tag");
-  const nameEl = document.getElementById("stage-species-name");
-  const sciEl = document.getElementById("stage-species-sci");
-  const infoBtn = document.getElementById("stage-species-info");
-
+  const backdropEl = document.getElementById("cinema-backdrop");
+  const switcherEl = document.getElementById("cinema-switcher");
   let activeSlide = 0;
   let slideTimer = null;
 
-  function renderSlideInfo(idx) {
-    const s = slides[idx];
-    if (!s) return;
-    if (tagEl) tagEl.textContent = s.tag;
-    if (nameEl) nameEl.textContent = s.name;
-    if (sciEl) sciEl.textContent = `${s.scientificName} · 點擊檢視物種卡 ›`;
-  }
-
   function setHeroSlide(idx) {
-    if (!slides.length) return;
-    activeSlide = (idx + slides.length) % slides.length;
-    stageEl.querySelectorAll(".keynote-slide-img").forEach((img, i) => {
-      img.classList.toggle("active", i === activeSlide);
+    activeSlide = idx % slides.length;
+    backdropEl.querySelectorAll(".cinema-slide").forEach((el, i) => {
+      el.classList.toggle("active", i === activeSlide);
     });
-    pillBarEl.querySelectorAll(".dynamic-pill-btn").forEach((btn, i) => {
+    switcherEl.querySelectorAll(".cinema-slide-btn").forEach((btn, i) => {
       btn.classList.toggle("active", i === activeSlide);
       btn.setAttribute("aria-pressed", String(i === activeSlide));
     });
-    renderSlideInfo(activeSlide);
   }
 
-  function resetSlideTimer() {
-    if (slideTimer) clearInterval(slideTimer);
+  if (slides.length) {
+    backdropEl.innerHTML = slides
+      .map(
+        (s, i) =>
+          `<div class="cinema-slide ${i === 0 ? "active" : ""}" style="background-image: url('${esc(s.image)}');" role="img" aria-label="${esc(s.name)}"></div>`
+      )
+      .join("");
+
+    switcherEl.innerHTML = slides
+      .map(
+        (s, i) => `
+          <button type="button" class="cinema-slide-btn ${i === 0 ? "active" : ""}" data-hero-slide="${i}" aria-pressed="${i === 0}">
+            <span class="cs-num">0${i + 1}</span>
+            <span class="cs-meta">
+              <span class="cs-name">${esc(s.name)}</span>
+              <span class="cs-tag">${esc(s.tag)}</span>
+            </span>
+          </button>`
+      )
+      .join("");
+
+    switcherEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hero-slide]");
+      if (!btn) return;
+      setHeroSlide(Number(btn.dataset.heroSlide));
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = setInterval(() => setHeroSlide(activeSlide + 1), 6500);
+    });
+
     slideTimer = setInterval(() => setHeroSlide(activeSlide + 1), 6500);
   }
 
-  if (slides.length && stageEl && pillBarEl) {
-    const imgsHtml = slides
-      .map(
-        (s, i) =>
-          `<img src="${esc(s.image)}" alt="${esc(s.name)}" class="keynote-slide-img ${i === 0 ? "active" : ""}" />`
-      )
-      .join("");
-    stageEl.insertAdjacentHTML("afterbegin", imgsHtml);
+  document.getElementById("hero-title").textContent = store.site.title;
+  document.getElementById("hero-subtitle").textContent = store.site.subtitle;
 
-    pillBarEl.innerHTML = slides
-      .map(
-        (s, i) =>
-          `<button type="button" class="dynamic-pill-btn ${i === 0 ? "active" : ""}" data-keynote-slide="${i}" aria-pressed="${i === 0}">${esc(s.name)}</button>`
-      )
-      .join("");
+  // 2. Telemetry Spec Bar (Automotive-style stats)
+  const telemetry = [
+    { value: String(store.species.length).padStart(2, "0"), zh: "已收錄物種", en: "SPECIES RECORDED" },
+    { value: String(store.locations.length).padStart(2, "0"), zh: "走訪據點", en: "FIELD LOCATIONS" },
+    { value: String(store.lessons.length).padStart(2, "0"), zh: "生態出隊場次", en: "EXPEDITIONS" },
+    { value: String(store.totalPhotos), zh: "高解析自然照", en: "CAPTURED FRAMES" }
+  ];
 
-    renderSlideInfo(0);
+  document.getElementById("kpi-stamps").innerHTML = telemetry
+    .map(
+      (t) => `
+        <div class="telemetry-cell">
+          <span class="telemetry-val">${esc(t.value)}</span>
+          <span class="telemetry-labels">
+            <span class="telemetry-zh">${esc(t.zh)}</span>
+            <span class="telemetry-en">${esc(t.en)}</span>
+          </span>
+        </div>`
+    )
+    .join("");
 
-    pillBarEl.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const btn = e.target.closest("[data-keynote-slide]");
-      if (!btn) return;
-      setHeroSlide(Number(btn.dataset.keynoteSlide));
-      resetSlideTimer();
-    });
-
-    if (infoBtn) {
-      infoBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const cur = slides[activeSlide];
-        if (cur) openSpeciesModal(store, cur.id);
-      });
-    }
-
-    stageEl.addEventListener("click", () => {
-      const list = slides.map((s) => ({
-        full: s.image,
-        title: s.name,
-        caption: `${s.scientificName} · ${s.tag}`
-      }));
-      openLightbox(list, activeSlide);
-    });
-
-    resetSlideTimer();
-  }
-
-  // 2. Signature 6-Tile Asymmetric Apple Bento Grid
+  // 3. Architectural 4-Column Portal Index
   const endemicCount = store.species.filter((s) => s.origin === "endemic").length;
-  const nativeCount = store.species.filter((s) => s.origin === "native").length;
   const invasiveCount = store.species.filter((s) => s.origin === "invasive").length;
-  const latestLoc = latest ? store.locationMap[latest.locationId] : null;
-  const latestCoverSp =
-    (latest?.coverSpeciesId && store.speciesMap[latest.coverSpeciesId]) ||
-    latest?.observations?.[0] ||
-    null;
-  const latestCoverImg =
-    latestCoverSp?.photos?.[0]?.full ||
-    latestCoverSp?.photos?.[0]?.thumb ||
-    latest?.allPhotos?.[0]?.full ||
-    "";
+  const portals = [
+    {
+      num: "01",
+      href: "lessons.html",
+      kicker: "EXPEDITIONS",
+      title: "探險紀錄與相簿",
+      desc: "按年份與場次瀏覽每一次戶外生態課的獨立影像目錄，同生物自動整併成冊，點選即可全螢幕展開。",
+      stat: `${store.lessons.length} 堂 · ${store.totalPhotos} 張影像`,
+      cta: "開啟 →"
+    },
+    {
+      num: "02",
+      href: "collection.html",
+      kicker: "COLLECTION",
+      title: "物種圖鑑與統計",
+      desc: "跨場次自動統整所有觀察物種，支援 9 大分類長條圖、原生與外來種篩選，以及可排序規格總表。",
+      stat: `${store.species.length} 種 · ${endemicCount} 特有 · ${invasiveCount} 外來`,
+      cta: "檢視 →"
+    },
+    {
+      num: "03",
+      href: "map.html",
+      kicker: "COORDINATES",
+      title: "探險足跡地圖",
+      desc: "在互動地圖上標記每一處走訪過的溪谷、埤塘與山城步道，即時對應出隊次數與當地物種名錄。",
+      stat: `${store.locations.length} 處自然據點`,
+      cta: "展開 →"
+    },
+    {
+      num: "04",
+      href: "quiz.html",
+      kicker: "CHALLENGE",
+      title: "自然小挑戰",
+      desc: "專為小朋友設計的互動猜蟲測驗：看圖辨識、自然線索推理與台灣特有種考驗，自動同步全站題庫。",
+      stat: `${store.species.length} 題庫 · 3 種模式`,
+      cta: "開始 →"
+    }
+  ];
 
-  const rareSp = store.speciesMap["nuphar-shimadae"] || store.species[0];
-  const rareImg = rareSp?.photos?.[0]?.full || rareSp?.photos?.[0]?.thumb || "";
-
-  const locNames = store.locations.slice(0, 6).map((l) => l.name.split("（")[0]);
-
-  const bentoEl = document.getElementById("bento-grid");
-  if (bentoEl) {
-    bentoEl.innerHTML = `
-      <!-- Tile 1 (Span 7 x 2): Giant Featured Latest Expedition Photo Tile -->
-      <a href="lessons.html?id=${encodeURIComponent(latest?.id || "")}" class="bento-tile bento-span-7-tall">
-        ${latestCoverImg ? `<img src="${esc(latestCoverImg)}" alt="${esc(latest?.title || "")}" class="bento-photo-bg" />` : ""}
-        <div class="bento-photo-scrim" aria-hidden="true"></div>
-        <div class="bento-photo-content">
-          <span class="bento-pill">最新出隊 · NO.${String(latest?.number || 1).padStart(2, "0")} · ${esc(latest?.date || "")}</span>
-          <div>
-            <div class="bento-eyebrow" style="color: rgba(255,255,255,0.78);">${esc(latestLoc ? `${latestLoc.name} · ${latestLoc.region}` : "")}</div>
-            <h3 class="bento-title bento-title-lg">${esc(latest?.title || "最新戶外生態紀錄")}</h3>
-            <p class="bento-desc" style="color: rgba(245,245,247,0.82); max-width: 48ch;">本堂共收錄 ${latest?.photoCount || 0} 張微距實拍、${latest?.speciesCount || 0} 種自然物種，同生物自動整併成冊。</p>
-            <span class="bento-link-cue">瀏覽本堂完整相簿 ›</span>
+  document.getElementById("portal-cards").innerHTML = portals
+    .map(
+      (p) => `
+        <a href="${p.href}" class="arch-portal-card">
+          <div class="ap-head">
+            <span class="ap-index">${p.num}</span>
+            <span class="ap-kicker">${p.kicker}</span>
           </div>
-        </div>
-      </a>
-
-      <!-- Tile 2 (Span 5): Species Collection Big Metric -->
-      <a href="collection.html" class="bento-tile bento-span-5">
-        <div>
-          <div class="bento-eyebrow">SPECIES CATALOG · 跨場次統整</div>
-          <div class="bento-big-num">${store.species.length}</div>
-          <h3 class="bento-title">種已收錄台灣自然物種</h3>
-        </div>
-        <div>
-          <div class="bento-mini-chips">
-            <span class="bento-mini-chip">台灣特有種 ${endemicCount}</span>
-            <span class="bento-mini-chip">原生種 ${nativeCount}</span>
-            <span class="bento-mini-chip">外來種 ${invasiveCount}</span>
+          <h3 class="ap-title">${esc(p.title)}</h3>
+          <p class="ap-desc">${esc(p.desc)}</p>
+          <div class="ap-footer">
+            <span class="ap-stat">${esc(p.stat)}</span>
+            <span class="ap-arrow">${esc(p.cta)}</span>
           </div>
-          <span class="bento-link-cue">開啟物種圖鑑與圖表 ›</span>
-        </div>
-      </a>
+        </a>`
+    )
+    .join("");
 
-      <!-- Tile 3 (Span 5): Interactive Kids Quiz Promo -->
-      <a href="quiz.html" class="bento-tile bento-span-5">
-        <div>
-          <span class="bento-pill bento-pill-orange">國小生最愛 · 3 種挑戰模式</span>
-          <h3 class="bento-title" style="margin-top: 14px;">自然小挑戰：猜猜這是誰？</h3>
-          <p class="bento-desc">看圖猜蟲、生態線索推理、台灣特有種考驗，題庫自動同步全站 ${store.species.length} 種生物。</p>
-        </div>
-        <span class="bento-link-cue">立刻開始挑戰 ›</span>
-      </a>
-
-      <!-- Tile 4 (Span 4): Independent Class Albums Metric -->
-      <a href="lessons.html" class="bento-tile bento-span-4">
-        <div>
-          <div class="bento-eyebrow">FIELD EXPEDITIONS</div>
-          <div class="bento-big-num num-green">${String(store.lessons.length).padStart(2, "0")}</div>
-          <h3 class="bento-title">堂獨立課程相簿</h3>
-          <p class="bento-desc">累計 ${store.totalPhotos} 張實拍照片，依年份與場次完整歸檔。</p>
-        </div>
-        <span class="bento-link-cue">查看所有場次 ›</span>
-      </a>
-
-      <!-- Tile 5 (Span 4): Taiwan Map Coordinates -->
-      <a href="map.html" class="bento-tile bento-span-4">
-        <div>
-          <div class="bento-eyebrow">EXPLORED LOCATIONS</div>
-          <div class="bento-big-num num-orange">${String(store.locations.length).padStart(2, "0")}</div>
-          <h3 class="bento-title">處走訪自然據點</h3>
-          <div class="bento-mini-chips">
-            ${locNames.map((n) => `<span class="bento-mini-chip">${esc(n)}</span>`).join("")}
-          </div>
-        </div>
-        <span class="bento-link-cue">展開互動地圖 ›</span>
-      </a>
-
-      <!-- Tile 6 (Span 4): Rare Endemic Spotlight Photo Tile -->
-      <button type="button" class="bento-tile bento-span-4" data-open-species="${esc(rareSp?.id || "")}" style="padding: 0;">
-        ${rareImg ? `<img src="${esc(rareImg)}" alt="${esc(rareSp?.name || "")}" class="bento-photo-bg" />` : ""}
-        <div class="bento-photo-scrim" aria-hidden="true"></div>
-        <div class="bento-photo-content">
-          <span class="bento-pill bento-pill-orange">國家極危 · 台灣特有種</span>
-          <div>
-            <h3 class="bento-title">${esc(rareSp?.name?.split("（")[0] || "")}</h3>
-            <p class="bento-desc" style="color: rgba(245,245,247,0.82);">${esc(rareSp?.shortHook || "")}</p>
-            <span class="bento-link-cue">檢視物種卡 ›</span>
-          </div>
-        </div>
-      </button>
-    `;
-  }
-
-  // 3. Light Ceramic Latest Expedition Photo Reel (6 Shots)
+  // 4. Dark Showroom Latest Expedition Dispatch
   if (latest) {
     const loc = store.locationMap[latest.locationId];
     const previewObs = latest.observations.slice(0, 6);
@@ -238,49 +179,49 @@ window.EcologyApp.boot("home", (store) => {
     }));
 
     document.getElementById("latest-lesson-spotlight").innerHTML = `
-      <div class="apple-dispatch-bar">
-        <div class="adb-left">
-          <div class="adb-meta">
-            <span>NO.${String(latest.number).padStart(2, "0")}</span>
-            <span>·</span>
+      <div class="dispatch-layout">
+        <div class="dispatch-info">
+          <div class="dispatch-meta-row">
+            <span class="dispatch-badge">NO.${String(latest.number).padStart(2, "0")}</span>
             <span>${esc(latest.date)}</span>
-            <span>·</span>
-            <span>${esc(loc ? `${loc.name}（${loc.region}）` : "")}</span>
+            <span>${esc(loc ? `${loc.name} · ${loc.region}` : "")}</span>
           </div>
-          <h3 class="adb-title">${esc(latest.title)}</h3>
-          <p class="adb-summary">${esc(latest.summary)}</p>
-        </div>
-        <div class="adb-actions">
-          <a href="lessons.html?id=${encodeURIComponent(latest.id)}" class="btn btn-signal">
-            全部 ${latest.photoCount} 張照片
-          </a>
-          ${
-            latest.pcloudAlbumUrl
-              ? `<a href="${esc(latest.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                  pCloud 原圖
-                </a>`
-              : ""
-          }
-        </div>
-      </div>
+          <h3 class="dispatch-title">${esc(latest.title)}</h3>
+          <p class="dispatch-summary">${esc(latest.summary)}</p>
 
-      <div class="apple-reel-grid">
-        ${previewPhotos
-          .map(
-            (p, i) => `
-              <button type="button" class="apple-reel-card" data-home-preview="${i}" aria-label="放大檢視 ${esc(p.title)}">
-                <div class="apple-reel-img">
+          <div class="dispatch-highlights">
+            <h4>FIELD HIGHLIGHTS · 本場觀察亮點</h4>
+            <ul>
+              ${latest.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="dispatch-actions">
+            <a href="lessons.html?id=${encodeURIComponent(latest.id)}" class="btn btn-signal">
+              瀏覽全部 ${latest.photoCount} 張影像 →
+            </a>
+            ${
+              latest.pcloudAlbumUrl
+                ? `<a href="${esc(latest.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-light">
+                    pCloud 原圖相簿
+                  </a>`
+                : ""
+            }
+          </div>
+        </div>
+
+        <div class="dispatch-mosaic">
+          ${previewPhotos
+            .map(
+              (p, i) => `
+                <button type="button" class="dispatch-shot" data-home-preview="${i}" aria-label="全螢幕放大 ${esc(p.title)}">
                   <img src="${esc(p.thumb)}" alt="${esc(p.title)}" loading="lazy" />
-                </div>
-                <div class="apple-reel-body">
-                  <span class="apple-reel-name">${esc(p.shortName)}</span>
-                  <span class="apple-reel-cue">放大檢視 ›</span>
-                </div>
-              </button>`
-          )
-          .join("")}
-      </div>
-    `;
+                  <span class="dispatch-shot-label">${esc(p.shortName)}</span>
+                </button>`
+            )
+            .join("")}
+        </div>
+      </div>`;
 
     document.querySelectorAll("[data-home-preview]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -289,7 +230,7 @@ window.EcologyApp.boot("home", (store) => {
     });
   }
 
-  // 4. Space Black Curated Taiwan Endemic Showcase (4 Titanium Cards)
+  // 5. Curated Endemic & Rare Specimen Plates (4 cards)
   const endemicIds = [
     "nuphar-shimadae",
     "euphaea-formosa",
@@ -309,9 +250,9 @@ window.EcologyApp.boot("home", (store) => {
           <button type="button" class="specimen-plate" data-open-species="${esc(sp.id)}">
             <div class="sp-plate-img">
               <img src="${esc(sp.photos[0].thumb)}" alt="${esc(sp.name)}" loading="lazy" />
+              <span class="sp-plate-origin">${origin ? esc(origin.label) : "SPECIMEN"}</span>
             </div>
             <div class="sp-plate-body">
-              <span class="sp-plate-origin">${origin ? esc(origin.label) : "台灣特有種"}</span>
               <strong class="sp-plate-name">${esc(sp.name.split("（")[0])}</strong>
               <span class="sp-plate-sci">${esc(sp.scientificName)}</span>
               <p class="sp-plate-hook">${esc(sp.shortHook)}</p>

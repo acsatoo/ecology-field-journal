@@ -110,9 +110,8 @@ window.EcologyApp.boot("map", (store) => {
       scrollWheelZoom: false
     }).setView([focusLoc.lat, focusLoc.lng], store.locations.length === 1 ? 13 : 9);
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者',
       maxZoom: 19
     }).addTo(mapInstance);
 
@@ -140,7 +139,7 @@ window.EcologyApp.boot("map", (store) => {
             造訪 <strong>${stats.visitCount}</strong> 次 · 記錄 <strong>${stats.speciesCount}</strong> 種物種
           </div>
           <div style="margin-top:8px;">
-            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#0071E3; font-weight:700; font-size:12px;">檢視此地物種 ›</a>
+            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#D4622B; font-weight:700; font-size:12px;">檢視此地物種 →</a>
           </div>
         </div>`
       );
