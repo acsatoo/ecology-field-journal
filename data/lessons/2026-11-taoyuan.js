@@ -36,6 +36,7 @@
       "偽裝與防禦大師齊聚：貼在樹皮地衣上幾乎消失的「基黃粉尺蛾」、像鳥糞的白毛腳小蛾、背著樹枝小房子的「避債蛾」，還有頭頂四排毛刷的「小白紋毒蛾幼蟲」。",
       "遇見超萌「睫毛蝸牛」與 30 腳戰士：近距離欣賞殼緣長滿細毛的「台灣盾蝸牛」，以及在草帽上優雅漫步的益蟲「花蚰蜒」。"
     ],
+    coverSpeciesId: "pachliopta-aristolochiae",
     featuredSpeciesIds: [
       "aegista-mackensii",
       "pachliopta-aristolochiae",

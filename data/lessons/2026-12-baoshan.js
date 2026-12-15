@@ -36,6 +36,7 @@
       "認識生態警訊：近距離觀察華麗卻屬於本島外來種的「龍眼雞」，以及名列世界百大入侵種的「新幾內亞扁蟲」。",
       "植物放大鏡：剝開白色柑橘花瓣，原來綠色圓滾滾的子房就是未來長成橘子的小寶寶！"
     ],
+    coverSpeciesId: "trithemis-aurora",
     featuredSpeciesIds: [
       "pyrops-candelaria",
       "trithemis-aurora",

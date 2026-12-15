@@ -36,6 +36,7 @@
       "台灣特有種與獨特植物觀察：近距離欣賞「斯文豪氏攀蜥」背側鮮明的黃綠鋸齒條紋，並認識從恐龍時代活到現在的「木賊（節節草）」、滿身尖刺的「鳥不踏」與大花咸豐草搭便車種子。",
       "森林建築師大集合：比較木屋簷下的長腳蜂六角空巢、草葉上亮黃色繭蓋的雙斑長腳蜂育嬰房、樹枝上的懸巢舉尾蟻紙球巢，以及樹幹上的黑翅土白蟻泥被！"
     ],
+    coverSpeciesId: "histia-flabellicornis",
     featuredSpeciesIds: [
       "diploderma-swinhonis",
       "histia-flabellicornis",

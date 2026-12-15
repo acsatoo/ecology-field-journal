@@ -14,39 +14,45 @@
   <div id="site-header-mount"></div>
 
   <main>
-    <section class="page-banner">
+    <!-- Archive Banner (shown only on All-Lessons Index view) -->
+    <section class="page-banner" id="lessons-archive-banner">
       <div class="container">
         <div class="section-kicker">MONTHLY CLASS ALBUMS</div>
         <h1 class="page-title">📅 每次課程紀錄與相簿</h1>
-        <p class="section-lead">每一次上課的照片都以獨立目錄存放。左右滑動下方相簿列挑選場次，即可瀏覽當次完整照片牆與發現的生物。</p>
+        <p class="section-lead">每一次戶外生態課都有專屬的獨立相簿。點擊任一場次，翻開當天的自然觀察紀錄與完整照片牆。</p>
       </div>
     </section>
 
-    <section class="journal-section" style="padding-top: 24px;">
+    <!-- View 1: All Lessons Archive Grid -->
+    <section class="journal-section" id="lessons-archive-view" style="padding-top: 26px;">
       <div class="container">
-        <!-- Option B: Single-Row Horizontal Album Shelf (No Wrapping, Year Filter + Cover Thumbnails + Scroll Arrows) -->
-        <div class="journal-card album-shelf-panel" aria-label="生態課相簿列">
-          <div class="album-shelf-header">
-            <div class="album-shelf-left">
-              <h2 class="album-shelf-title">📚 課程相簿列</h2>
-              <div class="album-year-pills" id="album-year-pills" role="tablist" aria-label="依年份篩選相簿"></div>
-            </div>
-            <div class="album-shelf-controls">
-              <button type="button" class="shelf-arrow-btn" id="shelf-scroll-left" aria-label="向左捲動相簿列" title="向左捲動">‹</button>
-              <button type="button" class="shelf-arrow-btn" id="shelf-scroll-right" aria-label="向右捲動相簿列" title="向右捲動">›</button>
-            </div>
-          </div>
-
-          <div class="album-shelf-viewport">
-            <div class="album-shelf-track" id="album-shelf-track"></div>
-          </div>
+        <div class="archive-toolbar">
+          <div class="album-year-pills" id="archive-year-pills" role="tablist" aria-label="依年份篩選課程"></div>
+          <span class="archive-count-note" id="archive-count-note"></span>
         </div>
+        <div class="lesson-archive-grid" id="lesson-archive-grid"></div>
+      </div>
+    </section>
+
+    <!-- View 2: Single Lesson Detail (clean single-line nav + full-width content) -->
+    <section class="journal-section hidden" id="lesson-detail-view" style="padding-top: 24px;">
+      <div class="container">
+        <!-- Ultra-clean single-line bar: Back to All Lessons | Prev / Next Lesson -->
+        <nav class="lesson-detail-topbar" aria-label="課程切換導覽">
+          <a href="lessons.html" class="back-to-archive-btn" id="btn-back-archive">
+            ← 回到所有課程
+          </a>
+          <div class="lesson-pager-group">
+            <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一堂</button>
+            <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一堂 →</button>
+          </div>
+        </nav>
 
         <!-- Active Lesson Detail Card -->
         <div class="journal-card lesson-card" id="lesson-detail-card" style="margin-bottom: 22px;"></div>
 
-        <!-- Sub-view Switcher + Prev/Next Lesson Pager -->
-        <div class="lesson-subnav">
+        <!-- Sub-view Switcher: All Photos Wall vs. Species Discovered in This Lesson -->
+        <div class="lesson-subnav lesson-subnav-centered">
           <div class="view-switcher lesson-big-switcher" role="tablist" aria-label="切換本堂檢視方式">
             <button type="button" class="view-btn active" data-lesson-subtab="photos" aria-pressed="true">
               📷 本堂全部照片牆 (<span id="tab-photos-count">0</span>)
@@ -54,10 +60,6 @@
             <button type="button" class="view-btn" data-lesson-subtab="species" aria-pressed="false">
               🌿 本堂發現生物 (<span id="tab-species-count">0</span>)
             </button>
-          </div>
-          <div class="lesson-pager-group">
-            <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一堂</button>
-            <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一堂 →</button>
           </div>
         </div>
 

@@ -1,38 +1,35 @@
 /**
  * 課程紀錄與相簿頁（lessons.html）邏輯
- * 方案 B：單行橫向滑動相簿列（絕不換行，附年份篩選、精選封面縮圖與左右捲動箭頭）
+ * 兩層乾淨結構：
+ * 1. 無 ?id= 時：顯示「所有課程一覽」相簿卡片牆（含輕量年份篩選）
+ * 2. 有 ?id= 時：專注顯示「單堂課程內頁」（頂部僅留一行「← 回到所有課程｜上一堂／下一堂」）
  */
 window.EcologyApp.boot("lessons", (store) => {
   const { esc, renderSpeciesCardHtml, openLightbox } = window.EcologyApp;
-  document.title = `課程紀錄與相簿｜${store.site.title}`;
-
-  const params = new URLSearchParams(window.location.search);
-  const requestedId = params.get("id");
-  const initialLesson =
-    (requestedId && store.lessonMap[requestedId]) || store.lessons[0];
 
   const state = {
-    lessonId: initialLesson?.id || null,
+    lessonId: null, // null = Archive Index view; string = Single Lesson Detail view
     selectedYear: "all",
     subTab: "photos", // "photos" | "species"
     photoCategory: "all"
   };
 
-  const trackEl = document.getElementById("album-shelf-track");
-  const leftBtn = document.getElementById("shelf-scroll-left");
-  const rightBtn = document.getElementById("shelf-scroll-right");
+  const archiveBannerEl = document.getElementById("lessons-archive-banner");
+  const archiveViewEl = document.getElementById("lessons-archive-view");
+  const detailViewEl = document.getElementById("lesson-detail-view");
 
-  function syncUrl() {
-    if (!state.lessonId) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("id", state.lessonId);
-    window.history.replaceState({}, "", url.toString());
+  function readLessonIdFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    return id && store.lessonMap[id] ? id : null;
   }
 
   function getLessonCoverThumb(lesson) {
-    const featuredId = lesson.featuredSpeciesIds?.[0];
-    if (featuredId) {
-      const p = lesson.allPhotos.find((photo) => photo.speciesId === featuredId);
+    const preferredIds = [lesson.coverSpeciesId, ...(lesson.featuredSpeciesIds || [])].filter(Boolean);
+    for (const spId of preferredIds) {
+      const obs = lesson.observations?.find((o) => o.id === spId);
+      if (obs?.photos?.[0]?.thumb) return obs.photos[0].thumb;
+      const p = lesson.allPhotos.find((photo) => photo.speciesId === spId);
       if (p?.thumb) return p.thumb;
     }
     return lesson.allPhotos[0]?.thumb || "";
@@ -43,28 +40,37 @@ window.EcologyApp.boot("lessons", (store) => {
     return match ? match[1] : "其他";
   }
 
-  function getShortYearMonth(lesson) {
-    const match = String(lesson.date || "").match(/^(\d{4})-(\d{2})/);
-    return match ? `${match[1]}.${match[2]}` : lesson.date || "";
+  function getShortLocName(lesson) {
+    const loc = store.locationMap[lesson.locationId];
+    return loc ? loc.name.split("（")[0] : "";
   }
 
-  function updateShelfArrows() {
-    if (!trackEl || !leftBtn || !rightBtn) return;
-    const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
-    const cur = trackEl.scrollLeft;
-    leftBtn.disabled = cur <= 4;
-    rightBtn.disabled = maxScroll <= 4 || cur >= maxScroll - 4;
-  }
+  function navigateTo(lessonId, { push = true } = {}) {
+    state.lessonId = lessonId && store.lessonMap[lessonId] ? lessonId : null;
+    state.photoCategory = "all";
+    state.subTab = "photos";
 
-  function scrollActiveCardIntoView() {
-    const activeCard = trackEl?.querySelector(".album-shelf-card.active");
-    if (activeCard && typeof activeCard.scrollIntoView === "function") {
-      activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const url = new URL(window.location.href);
+    if (state.lessonId) {
+      url.searchParams.set("id", state.lessonId);
+    } else {
+      url.searchParams.delete("id");
     }
+
+    if (push) {
+      window.history.pushState({ lessonId: state.lessonId }, "", url.toString());
+    } else {
+      window.history.replaceState({ lessonId: state.lessonId }, "", url.toString());
+    }
+
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function renderAlbumShelf() {
-    // 1. Year filter pills
+  function renderArchiveView() {
+    document.title = `課程紀錄與相簿｜${store.site.title}`;
+
+    // Year filter pills
     const yearCounts = {};
     const years = [];
     store.lessons.forEach((l) => {
@@ -76,12 +82,12 @@ window.EcologyApp.boot("lessons", (store) => {
       yearCounts[y] += 1;
     });
 
-    const yearPillsEl = document.getElementById("album-year-pills");
-    const allYearPill = `
+    const pillsEl = document.getElementById("archive-year-pills");
+    const allPill = `
       <button type="button" class="year-pill ${state.selectedYear === "all" ? "active" : ""}" data-select-year="all">
-        全部 (${store.lessons.length})
+        全部年份 (${store.lessons.length})
       </button>`;
-    const eachYearPills = years
+    const yearPills = years
       .map(
         (y) => `
           <button type="button" class="year-pill ${state.selectedYear === y ? "active" : ""}" data-select-year="${esc(y)}">
@@ -89,62 +95,85 @@ window.EcologyApp.boot("lessons", (store) => {
           </button>`
       )
       .join("");
-    yearPillsEl.innerHTML = allYearPill + eachYearPills;
+    pillsEl.innerHTML = allPill + yearPills;
 
-    // 2. Single-row horizontal album cards
-    const filteredLessons =
+    const visibleLessons =
       state.selectedYear === "all"
         ? store.lessons
         : store.lessons.filter((l) => getYearStr(l) === state.selectedYear);
 
-    trackEl.innerHTML = filteredLessons
+    const totalPhotos = visibleLessons.reduce((sum, l) => sum + l.photoCount, 0);
+    document.getElementById("archive-count-note").textContent =
+      `共 ${visibleLessons.length} 堂生態課 · ${totalPhotos} 張自然紀錄照`;
+
+    // Render 3-column editorial album cards
+    document.getElementById("lesson-archive-grid").innerHTML = visibleLessons
       .map((l) => {
-        const loc = store.locationMap[l.locationId];
-        const shortLoc = loc ? loc.name.split("（")[0] : l.title;
-        const active = l.id === state.lessonId;
+        const shortLoc = getShortLocName(l);
         const cover = getLessonCoverThumb(l);
         return `
-          <button
-            type="button"
-            class="album-shelf-card ${active ? "active" : ""}"
-            data-select-lesson="${esc(l.id)}"
-            aria-current="${active ? "page" : "false"}"
+          <a
+            href="lessons.html?id=${encodeURIComponent(l.id)}"
+            class="journal-card lesson-archive-card"
+            data-open-lesson="${esc(l.id)}"
           >
-            <div class="asc-cover">
-              ${cover ? `<img src="${esc(cover)}" alt="${esc(shortLoc)} 精選封面" loading="lazy" />` : `<div class="asc-placeholder">🌿</div>`}
-              <span class="asc-num-badge">第 ${String(l.number).padStart(2, "0")} 堂</span>
-              <span class="asc-date-badge">${esc(getShortYearMonth(l))}</span>
+            <div class="lac-cover">
+              ${cover ? `<img src="${esc(cover)}" alt="${esc(shortLoc)} 生態課封面" loading="lazy" />` : `<div class="lac-placeholder">🌿</div>`}
+              <span class="lac-num-badge">第 ${String(l.number).padStart(2, "0")} 堂</span>
             </div>
-            <div class="asc-body">
-              <strong class="asc-loc">${esc(shortLoc)}</strong>
-              <span class="asc-meta">📷 ${l.photoCount} 張 · 🦋 ${l.speciesCount} 種</span>
+            <div class="lac-body">
+              <div class="lac-meta-top">
+                <span>${esc(l.date)}</span>
+                <span class="lac-dot">·</span>
+                <span>📍 ${esc(shortLoc)}</span>
+              </div>
+              <h2 class="lac-title">${esc(l.title)}</h2>
+              <p class="lac-excerpt">${esc(l.summary)}</p>
+              <div class="lac-footer">
+                <span class="lac-stats">📷 ${l.photoCount} 張　🦋 ${l.speciesCount} 種</span>
+                <span class="lac-cta">翻開相簿 →</span>
+              </div>
             </div>
-          </button>`;
+          </a>`;
       })
       .join("");
-
-    requestAnimationFrame(updateShelfArrows);
   }
 
   function updatePagerButtons() {
     const idx = store.lessons.findIndex((l) => l.id === state.lessonId);
-    const hasNewer = idx > 0;
-    const hasOlder = idx >= 0 && idx < store.lessons.length - 1;
+    const olderLesson = idx >= 0 && idx < store.lessons.length - 1 ? store.lessons[idx + 1] : null;
+    const newerLesson = idx > 0 ? store.lessons[idx - 1] : null;
 
-    document.querySelectorAll('[data-step-lesson="older"]').forEach((btn) => {
-      btn.disabled = !hasOlder;
-    });
-    document.querySelectorAll('[data-step-lesson="newer"]').forEach((btn) => {
-      btn.disabled = !hasNewer;
-    });
+    const prevBtn = document.getElementById("btn-prev-lesson");
+    const nextBtn = document.getElementById("btn-next-lesson");
+    const backBtn = document.getElementById("btn-back-archive");
+
+    if (backBtn) {
+      backBtn.textContent = `← 回到所有課程（共 ${store.lessons.length} 堂）`;
+    }
+
+    if (prevBtn) {
+      prevBtn.disabled = !olderLesson;
+      prevBtn.textContent = olderLesson
+        ? `← 上一堂：${getShortLocName(olderLesson)}`
+        : "← 已是最早場次";
+    }
+    if (nextBtn) {
+      nextBtn.disabled = !newerLesson;
+      nextBtn.textContent = newerLesson
+        ? `下一堂：${getShortLocName(newerLesson)} →`
+        : "已是最新場次 →";
+    }
   }
 
-  function renderActiveLesson() {
+  function renderDetailView() {
     const lesson = store.lessonMap[state.lessonId];
     if (!lesson) return;
     const loc = store.locationMap[lesson.locationId];
+    const shortLoc = getShortLocName(lesson);
+    document.title = `第 ${String(lesson.number).padStart(2, "0")} 堂 ${shortLoc}｜${store.site.title}`;
 
-    // Lesson Info Header Card (date only, no timeRange)
+    // Lesson Info Header Card (clean: no timeRange)
     document.getElementById("lesson-detail-card").innerHTML = `
       <div class="lesson-top">
         <div class="lesson-stamp-group">
@@ -174,7 +203,7 @@ window.EcologyApp.boot("lessons", (store) => {
         <span class="folder-chip">🦋 發現 <strong>${lesson.speciesCount}</strong> 種生物</span>
       </div>
 
-      <h2 class="lesson-title">${esc(lesson.title)}</h2>
+      <h1 class="lesson-title">${esc(lesson.title)}</h1>
       <p class="lesson-summary">${esc(lesson.summary)}</p>
 
       ${
@@ -203,7 +232,7 @@ window.EcologyApp.boot("lessons", (store) => {
     photosPane.classList.toggle("hidden", state.subTab !== "photos");
     speciesPane.classList.toggle("hidden", state.subTab !== "species");
 
-    // Render Category Filter Pills for Photos
+    // Category Filter Pills for Photos
     const photoFilterEl = document.getElementById("lesson-photo-filters");
     const allPill = `
       <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
@@ -271,49 +300,39 @@ window.EcologyApp.boot("lessons", (store) => {
       .join("");
   }
 
-  function selectLesson(newId) {
-    if (!newId || !store.lessonMap[newId] || newId === state.lessonId) return;
-    state.lessonId = newId;
-    state.photoCategory = "all";
-    syncUrl();
-    renderAlbumShelf();
-    renderActiveLesson();
-    requestAnimationFrame(scrollActiveCardIntoView);
-  }
+  function renderCurrentView() {
+    const isDetail = Boolean(state.lessonId && store.lessonMap[state.lessonId]);
+    archiveBannerEl.classList.toggle("hidden", isDetail);
+    archiveViewEl.classList.toggle("hidden", isDetail);
+    detailViewEl.classList.toggle("hidden", !isDetail);
 
-  // Horizontal shelf arrow scrolling
-  leftBtn.addEventListener("click", () => {
-    trackEl.scrollBy({ left: -Math.max(260, trackEl.clientWidth * 0.65), behavior: "smooth" });
-  });
-  rightBtn.addEventListener("click", () => {
-    trackEl.scrollBy({ left: Math.max(260, trackEl.clientWidth * 0.65), behavior: "smooth" });
-  });
-  trackEl.addEventListener("scroll", updateShelfArrows, { passive: true });
-  window.addEventListener("resize", updateShelfArrows, { passive: true });
+    if (isDetail) {
+      renderDetailView();
+    } else {
+      renderArchiveView();
+    }
+  }
 
   // Events
   document.addEventListener("click", (e) => {
-    const yearBtn = e.target.closest("[data-select-year]");
-    if (yearBtn) {
-      state.selectedYear = yearBtn.dataset.selectYear;
-      const matching =
-        state.selectedYear === "all"
-          ? store.lessons
-          : store.lessons.filter((l) => getYearStr(l) === state.selectedYear);
-      if (matching.length && !matching.some((l) => l.id === state.lessonId)) {
-        state.lessonId = matching[0].id;
-        state.photoCategory = "all";
-        syncUrl();
-        renderActiveLesson();
-      }
-      renderAlbumShelf();
-      trackEl.scrollTo({ left: 0, behavior: "smooth" });
+    const openLink = e.target.closest("[data-open-lesson]");
+    if (openLink && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
+      navigateTo(openLink.dataset.openLesson, { push: true });
       return;
     }
 
-    const lessonBtn = e.target.closest("[data-select-lesson]");
-    if (lessonBtn) {
-      selectLesson(lessonBtn.dataset.selectLesson);
+    const backBtn = e.target.closest("#btn-back-archive");
+    if (backBtn && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
+      navigateTo(null, { push: true });
+      return;
+    }
+
+    const yearBtn = e.target.closest("[data-select-year]");
+    if (yearBtn) {
+      state.selectedYear = yearBtn.dataset.selectYear;
+      renderArchiveView();
       return;
     }
 
@@ -323,11 +342,7 @@ window.EcologyApp.boot("lessons", (store) => {
       const dir = stepBtn.dataset.stepLesson;
       const nextIdx = dir === "older" ? idx + 1 : idx - 1;
       if (store.lessons[nextIdx]) {
-        const nextLesson = store.lessons[nextIdx];
-        if (state.selectedYear !== "all" && getYearStr(nextLesson) !== state.selectedYear) {
-          state.selectedYear = "all";
-        }
-        selectLesson(nextLesson.id);
+        navigateTo(store.lessons[nextIdx].id, { push: true });
       }
       return;
     }
@@ -335,18 +350,25 @@ window.EcologyApp.boot("lessons", (store) => {
     const subTabBtn = e.target.closest("[data-lesson-subtab]");
     if (subTabBtn) {
       state.subTab = subTabBtn.dataset.lessonSubtab;
-      renderActiveLesson();
+      renderDetailView();
       return;
     }
 
     const catBtn = e.target.closest("[data-photo-cat]");
     if (catBtn) {
       state.photoCategory = catBtn.dataset.photoCat;
-      renderActiveLesson();
+      renderDetailView();
     }
   });
 
-  renderAlbumShelf();
-  renderActiveLesson();
-  requestAnimationFrame(scrollActiveCardIntoView);
+  window.addEventListener("popstate", () => {
+    state.lessonId = readLessonIdFromUrl();
+    state.photoCategory = "all";
+    state.subTab = "photos";
+    renderCurrentView();
+  });
+
+  // Initial render
+  state.lessonId = readLessonIdFromUrl();
+  renderCurrentView();
 });
