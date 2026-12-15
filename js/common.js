@@ -208,7 +208,8 @@
       { key: "home", href: "index.html", label: "🏠 首頁" },
       { key: "lessons", href: "lessons.html", label: "📅 課程與相簿" },
       { key: "collection", href: "collection.html", label: "📊 生物收集統整" },
-      { key: "map", href: "map.html", label: "🗺️ 探險地圖" }
+      { key: "map", href: "map.html", label: "🗺️ 探險地圖" },
+      { key: "quiz", href: "quiz.html", label: "🎯 自然小挑戰" }
     ];
 
     const headerMount = document.getElementById("site-header-mount");

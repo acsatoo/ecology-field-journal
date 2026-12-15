@@ -80,6 +80,15 @@ window.EcologyApp.boot("home", (store) => {
       desc: "在互動地圖上插旗記錄每一處走訪過的埤塘、森林與步道，點擊旗幟查看造訪次數與當地物種。",
       stat: `已解鎖 ${store.locations.length} 個自然探險據點`,
       cta: "展開探險地圖 →"
+    },
+    {
+      href: "quiz.html",
+      icon: "🎯",
+      kicker: "NATURE QUIZ GAME",
+      title: "自然小挑戰：猜猜這是誰？",
+      desc: "專為小朋友設計的互動猜蟲遊戲！看上課拍的真實照片猜名字、看線索推理，還有特有種大考驗。",
+      stat: `自動同步 ${store.species.length} 種生物題庫・3 種玩法`,
+      cta: "開始趣味挑戰 →"
     }
   ];
 
