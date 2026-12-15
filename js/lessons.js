@@ -1,6 +1,7 @@
 /**
  * 課程紀錄與相簿頁（lessons.html）邏輯
- * 支援選擇「哪一次上課」的獨立照片目錄，瀏覽完整照片牆（全部照片）或當次生物清單
+ * 電腦版：左側依年份分組的手帳課程目錄 ＋ 右側課程介紹與照片牆
+ * 手機版：自動收合為頂部清爽下拉選單與上下堂快速鍵
  */
 window.EcologyApp.boot("lessons", (store) => {
   const { esc, renderSpeciesCardHtml, openLightbox } = window.EcologyApp;
@@ -14,7 +15,8 @@ window.EcologyApp.boot("lessons", (store) => {
   const state = {
     lessonId: initialLesson?.id || null,
     subTab: "photos", // "photos" | "species"
-    photoCategory: "all"
+    photoCategory: "all",
+    sidebarQuery: ""
   };
 
   function syncUrl() {
@@ -24,31 +26,141 @@ window.EcologyApp.boot("lessons", (store) => {
     window.history.replaceState({}, "", url.toString());
   }
 
-  // Render Lesson Selector (dropdown + quick buttons)
+  function getLessonCoverThumb(lesson) {
+    const featuredId = lesson.featuredSpeciesIds?.[0];
+    if (featuredId) {
+      const p = lesson.allPhotos.find((photo) => photo.speciesId === featuredId);
+      if (p?.thumb) return p.thumb;
+    }
+    return lesson.allPhotos[0]?.thumb || "";
+  }
+
+  function getMonthShort(lesson) {
+    const match = String(lesson.date || "").match(/^\d{4}-(\d{2})/);
+    return match ? `${Number(match[1])} 月` : lesson.monthLabel || lesson.date;
+  }
+
+  function getYearStr(lesson) {
+    const match = String(lesson.date || "").match(/^(\d{4})/);
+    return match ? match[1] : "其他";
+  }
+
+  // Render Left Sidebar Index (grouped by year) + Mobile Select Dropdown
   function renderLessonSelector() {
+    // 1. Mobile dropdown (always full list)
     const selectEl = document.getElementById("lesson-select");
     selectEl.innerHTML = store.lessons
       .map((l) => {
         const loc = store.locationMap[l.locationId];
+        const shortLoc = loc ? loc.name.split("（")[0] : "";
         return `<option value="${esc(l.id)}" ${l.id === state.lessonId ? "selected" : ""}>
-          第 ${String(l.number).padStart(2, "0")} 堂｜${esc(l.date)} ${esc(loc ? loc.name : "")}（${l.photoCount} 張照片・${l.speciesCount} 種生物）
+          第 ${String(l.number).padStart(2, "0")} 堂｜${esc(l.date)} ${esc(shortLoc)}（${l.photoCount} 張・${l.speciesCount} 種）
         </option>`;
       })
       .join("");
 
-    const tabsEl = document.getElementById("lesson-tabs");
-    tabsEl.innerHTML = store.lessons
-      .map((l) => {
-        const loc = store.locationMap[l.locationId];
-        const active = l.id === state.lessonId;
+    // 2. Sidebar count badge
+    const countBadge = document.getElementById("sidebar-lesson-count");
+    if (countBadge) {
+      countBadge.textContent = `共 ${store.lessons.length} 堂`;
+    }
+
+    // 3. Filter lessons for desktop sidebar search
+    const q = state.sidebarQuery.trim().toLowerCase();
+    const visibleLessons = q
+      ? store.lessons.filter((l) => {
+          const loc = store.locationMap[l.locationId];
+          const hay = [
+            `第${l.number}堂`,
+            `第 ${String(l.number).padStart(2, "0")} 堂`,
+            l.date,
+            l.monthLabel,
+            l.title,
+            l.folderName,
+            loc?.name,
+            loc?.region
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        })
+      : store.lessons;
+
+    const listEl = document.getElementById("lesson-sidebar-list");
+    if (!visibleLessons.length) {
+      listEl.innerHTML = `<div class="sidebar-empty">找不到符合「${esc(state.sidebarQuery)}」的課堂</div>`;
+      return;
+    }
+
+    // Group by year (preserving store.lessons newest-first order)
+    const groups = [];
+    const groupMap = {};
+    visibleLessons.forEach((l) => {
+      const y = getYearStr(l);
+      if (!groupMap[y]) {
+        groupMap[y] = { year: y, items: [] };
+        groups.push(groupMap[y]);
+      }
+      groupMap[y].items.push(l);
+    });
+
+    listEl.innerHTML = groups
+      .map((g, gi) => {
+        const hasActive = g.items.some((l) => l.id === state.lessonId);
+        const shouldOpen = hasActive || gi === 0 || Boolean(q);
         return `
-          <button type="button" class="lesson-selector-card ${active ? "active" : ""}" data-select-lesson="${esc(l.id)}">
-            <span class="ls-num">第 ${String(l.number).padStart(2, "0")} 堂</span>
-            <strong class="ls-title">${esc(l.monthLabel || l.date)}・${esc(loc ? loc.name : "")}</strong>
-            <span class="ls-meta">📷 ${l.photoCount} 張　🦋 ${l.speciesCount} 種</span>
-          </button>`;
+          <details class="lesson-year-group" ${shouldOpen ? "open" : ""}>
+            <summary class="lesson-year-summary">
+              <span class="lesson-year-label">${esc(g.year)} 年</span>
+              <span class="lesson-year-meta">${g.items.length} 堂</span>
+            </summary>
+            <div class="lesson-year-items">
+              ${g.items
+                .map((l) => {
+                  const loc = store.locationMap[l.locationId];
+                  const shortLoc = loc ? loc.name.split("（")[0] : l.title;
+                  const active = l.id === state.lessonId;
+                  const cover = getLessonCoverThumb(l);
+                  return `
+                    <button
+                      type="button"
+                      class="lesson-index-item ${active ? "active" : ""}"
+                      data-select-lesson="${esc(l.id)}"
+                      aria-current="${active ? "page" : "false"}"
+                    >
+                      <span class="li-thumb">
+                        ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" />` : "🌿"}
+                      </span>
+                      <span class="li-body">
+                        <span class="li-top">
+                          <span class="li-num">第 ${String(l.number).padStart(2, "0")} 堂</span>
+                          <span class="li-month">${esc(getMonthShort(l))}</span>
+                        </span>
+                        <strong class="li-loc">${esc(shortLoc)}</strong>
+                        <span class="li-meta">📷 ${l.photoCount} 張 · 🦋 ${l.speciesCount} 種</span>
+                      </span>
+                    </button>`;
+                })
+                .join("")}
+            </div>
+          </details>`;
       })
       .join("");
+  }
+
+  function updatePagerButtons() {
+    // store.lessons is sorted newest-first: index 0 = newest, index length-1 = oldest
+    const idx = store.lessons.findIndex((l) => l.id === state.lessonId);
+    const hasNewer = idx > 0;
+    const hasOlder = idx >= 0 && idx < store.lessons.length - 1;
+
+    document.querySelectorAll('[data-step-lesson="older"]').forEach((btn) => {
+      btn.disabled = !hasOlder;
+    });
+    document.querySelectorAll('[data-step-lesson="newer"]').forEach((btn) => {
+      btn.disabled = !hasNewer;
+    });
   }
 
   function renderActiveLesson() {
@@ -100,6 +212,8 @@ window.EcologyApp.boot("lessons", (store) => {
       }
     `;
 
+    updatePagerButtons();
+
     // Update sub-tab counts & active styles
     document.getElementById("tab-photos-count").textContent = lesson.photoCount;
     document.getElementById("tab-species-count").textContent = lesson.speciesCount;
@@ -132,7 +246,7 @@ window.EcologyApp.boot("lessons", (store) => {
       .join("");
     photoFilterEl.innerHTML = allPill + catPills;
 
-    // Render Full Photo Wall (all 45 photos or filtered by category)
+    // Render Full Photo Wall
     const filteredPhotos =
       state.photoCategory === "all"
         ? lesson.allPhotos
@@ -182,23 +296,52 @@ window.EcologyApp.boot("lessons", (store) => {
       .join("");
   }
 
-  // Events
-  document.getElementById("lesson-select").addEventListener("change", (e) => {
-    state.lessonId = e.target.value;
+  function selectLesson(newId, shouldScrollTop = false) {
+    if (!newId || !store.lessonMap[newId] || newId === state.lessonId) return;
+    state.lessonId = newId;
     state.photoCategory = "all";
     syncUrl();
     renderLessonSelector();
     renderActiveLesson();
+    if (shouldScrollTop) {
+      const target = document.querySelector(".lessons-workspace");
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - 84;
+        if (window.scrollY > y) {
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }
+      }
+    }
+  }
+
+  // Events
+  document.getElementById("lesson-select").addEventListener("change", (e) => {
+    selectLesson(e.target.value, true);
   });
+
+  const sidebarSearchEl = document.getElementById("sidebar-lesson-search");
+  if (sidebarSearchEl) {
+    sidebarSearchEl.addEventListener("input", (e) => {
+      state.sidebarQuery = e.target.value;
+      renderLessonSelector();
+    });
+  }
 
   document.addEventListener("click", (e) => {
     const lessonBtn = e.target.closest("[data-select-lesson]");
     if (lessonBtn) {
-      state.lessonId = lessonBtn.dataset.selectLesson;
-      state.photoCategory = "all";
-      syncUrl();
-      renderLessonSelector();
-      renderActiveLesson();
+      selectLesson(lessonBtn.dataset.selectLesson, true);
+      return;
+    }
+
+    const stepBtn = e.target.closest("[data-step-lesson]");
+    if (stepBtn && !stepBtn.disabled) {
+      const idx = store.lessons.findIndex((l) => l.id === state.lessonId);
+      const dir = stepBtn.dataset.stepLesson;
+      const nextIdx = dir === "older" ? idx + 1 : idx - 1;
+      if (store.lessons[nextIdx]) {
+        selectLesson(store.lessons[nextIdx].id, true);
+      }
       return;
     }
 
