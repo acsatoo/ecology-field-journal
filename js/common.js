@@ -220,14 +220,16 @@
           <div class="container header-inner">
             <a href="index.html" class="brand">
               <span class="brand-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9"/>
-                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18"/>
+                  <line x1="12" y1="3" x2="12" y2="21"/>
+                  <line x1="3" y1="12" x2="21" y2="12"/>
+                  <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
                 </svg>
               </span>
               <div class="brand-text">
                 <span class="brand-title">${esc(store.site.title)}</span>
-                <span class="brand-sub">FIELD ARCHIVE · TAIWAN</span>
+                <span class="brand-sub">GALLERY ARCHIVE · TAIWAN</span>
               </div>
             </a>
             <nav class="main-nav" aria-label="主導覽">
@@ -417,19 +419,19 @@
 
           <div class="spec-grid">
             <div class="spec-item">
-              <span class="spec-label">APPEARANCE · 外觀特徵</span>
+              <span class="spec-label">SPEC 01 · 外觀特徵</span>
               <p class="spec-value">${esc(sp.appearance)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">DIET · 食性與角色</span>
+              <span class="spec-label">SPEC 02 · 食性與角色</span>
               <p class="spec-value">${esc(sp.diet)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">HABITAT · 棲地環境</span>
+              <span class="spec-label">SPEC 03 · 棲地環境</span>
               <p class="spec-value">${esc(sp.habitat)}</p>
             </div>
             <div class="spec-item">
-              <span class="spec-label">SEASON · 出沒季節</span>
+              <span class="spec-label">SPEC 04 · 出沒季節</span>
               <p class="spec-value">${esc(sp.season)}</p>
             </div>
           </div>
