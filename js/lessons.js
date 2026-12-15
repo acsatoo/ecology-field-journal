@@ -174,7 +174,6 @@ window.EcologyApp.boot("lessons", (store) => {
         <div class="lesson-stamp-group">
           <span class="lesson-num-stamp">第 ${String(lesson.number).padStart(2, "0")} 堂課</span>
           <span class="lesson-date-stamp">${esc(lesson.date)}</span>
-          <span class="lesson-meta-chip">⏰ ${esc(lesson.timeRange)}</span>
           <span class="lesson-meta-chip">🌤️ ${esc(lesson.season)}</span>
           ${
             loc
