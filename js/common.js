@@ -206,11 +206,11 @@
   // ---------- Shared Chrome: Header, Footer, Modal, Lightbox ----------
   function renderSharedChrome(store, activePage) {
     const navItems = [
-      { key: "home", href: "index.html", label: "🏠 首頁" },
-      { key: "lessons", href: "lessons.html", label: "📅 課程與相簿" },
-      { key: "collection", href: "collection.html", label: "📊 生物收集統整" },
-      { key: "map", href: "map.html", label: "🗺️ 探險地圖" },
-      { key: "quiz", href: "quiz.html", label: "🎯 自然小挑戰" }
+      { key: "home", href: "index.html", label: "總覽" },
+      { key: "lessons", href: "lessons.html", label: "探險紀錄" },
+      { key: "collection", href: "collection.html", label: "物種圖鑑" },
+      { key: "map", href: "map.html", label: "足跡地圖" },
+      { key: "quiz", href: "quiz.html", label: "自然挑戰" }
     ];
 
     const headerMount = document.getElementById("site-header-mount");
@@ -219,10 +219,15 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="index.html" class="brand">
-              <span class="brand-emblem" aria-hidden="true">🌿</span>
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+              </span>
               <div class="brand-text">
                 <span class="brand-title">${esc(store.site.title)}</span>
-                <span class="brand-sub">${esc(store.site.badge)}</span>
+                <span class="brand-sub">FIELD ARCHIVE · TAIWAN</span>
               </div>
             </a>
             <nav class="main-nav" aria-label="主導覽">
@@ -245,12 +250,12 @@
         <footer class="site-footer">
           <div class="container footer-inner">
             <div>
-              <strong>${esc(store.site.title)}</strong>
+              <div class="footer-brand">${esc(store.site.title)}</div>
               <p class="footer-note">親近自然、尊重生命：觀察生物時不傷害、不帶走野生動物，把美麗留給下一位探險家。</p>
             </div>
             <div class="footer-meta">
-              <span>📷 每次上課獨立相簿・pCloud 雲端串接</span>
-              <span>🗺️ 地圖資料 © OpenStreetMap 貢獻者</span>
+              <span>INDEPENDENT CLASS ALBUMS · PCLOUD ARCHIVE</span>
+              <span>MAP DATA © OPENSTREETMAP CONTRIBUTORS</span>
             </div>
           </div>
         </footer>`;
@@ -365,7 +370,7 @@
       modalBodyEl.innerHTML = `
         <div class="modal-hero-photo" id="modal-hero-trigger" title="點擊全螢幕放大">
           <img src="${esc(current.full)}" alt="${esc(sp.name)}" />
-          <span class="zoom-hint-badge">🔍 點擊全螢幕放大 (${activePhotoIdx + 1}/${photos.length})</span>
+          <span class="zoom-hint-badge">FULLSCREEN · ${activePhotoIdx + 1} / ${photos.length}</span>
         </div>
         ${
           current.caption
@@ -389,87 +394,89 @@
             : ""
         }
 
-        <div class="modal-header-block">
-          <div class="modal-badges">
-            ${
-              cat
-                ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${cat.icon} ${esc(cat.label)}</span>`
-                : ""
-            }
-            ${
-              origin
-                ? `<span class="origin-badge ${origin.className}">${esc(origin.label)}</span>`
-                : ""
-            }
-            <span class="conservation-badge">🛡️ ${esc(sp.conservation)}</span>
+        <div class="modal-inner-content">
+          <div class="modal-header-block">
+            <div class="modal-badges">
+              ${
+                cat
+                  ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${esc(cat.label)}</span>`
+                  : ""
+              }
+              ${
+                origin
+                  ? `<span class="origin-badge ${origin.className}">${esc(origin.label)}</span>`
+                  : ""
+              }
+              <span class="conservation-badge">${esc(sp.conservation)}</span>
+            </div>
+            <h2 class="modal-title" id="modal-species-name">${esc(sp.name)}</h2>
+            <p class="modal-sci-line">
+              <em>${esc(sp.scientificName)}</em> · ${esc(sp.englishName)} · ${esc(sp.family)}
+            </p>
           </div>
-          <h2 class="modal-title" id="modal-species-name">${esc(sp.name)}</h2>
-          <p class="modal-sci-line">
-            <em>${esc(sp.scientificName)}</em> ・ ${esc(sp.englishName)} ・ ${esc(sp.family)}
-          </p>
-        </div>
 
-        <div class="spec-grid">
-          <div class="spec-item">
-            <span class="spec-label">🔍 外觀特徵</span>
-            <p class="spec-value">${esc(sp.appearance)}</p>
+          <div class="spec-grid">
+            <div class="spec-item">
+              <span class="spec-label">APPEARANCE · 外觀特徵</span>
+              <p class="spec-value">${esc(sp.appearance)}</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">DIET · 食性與角色</span>
+              <p class="spec-value">${esc(sp.diet)}</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">HABITAT · 棲地環境</span>
+              <p class="spec-value">${esc(sp.habitat)}</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">SEASON · 出沒季節</span>
+              <p class="spec-value">${esc(sp.season)}</p>
+            </div>
           </div>
-          <div class="spec-item">
-            <span class="spec-label">🍽️ 食性與角色</span>
-            <p class="spec-value">${esc(sp.diet)}</p>
+
+          <div class="modal-story">
+            <h3 class="modal-section-title">認識這位自然鄰居</h3>
+            <p>${esc(sp.description)}</p>
           </div>
-          <div class="spec-item">
-            <span class="spec-label">🏡 棲地環境</span>
-            <p class="spec-value">${esc(sp.habitat)}</p>
+
+          <div class="callout-box callout-funfact">
+            <h4>你知道嗎？</h4>
+            <p>${esc(sp.funFact)}</p>
           </div>
-          <div class="spec-item">
-            <span class="spec-label">🗓️ 出沒季節</span>
-            <p class="spec-value">${esc(sp.season)}</p>
+
+          ${
+            sp.safetyTip
+              ? `<div class="callout-box callout-safety">
+                  <h4>戶外觀察安全提醒</h4>
+                  <p>${esc(sp.safetyTip)}</p>
+                </div>`
+              : ""
+          }
+
+          ${
+            sp.discussionQuestions?.length
+              ? `<div class="callout-box callout-discuss">
+                  <h4>給家長與老師的延伸提問</h4>
+                  <ul>${sp.discussionQuestions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+                </div>`
+              : ""
+          }
+
+          <div class="sightings-log">
+            <h3 class="modal-section-title">田野遇見紀錄（共 ${sp.sightings.length} 次）</h3>
+            ${sp.sightings
+              .map((s) => {
+                const loc = store.locationMap[s.locationId];
+                return `
+                  <div class="sighting-entry">
+                    <span class="sighting-date">${esc(s.date)}</span>
+                    <a href="lessons.html?id=${encodeURIComponent(s.lessonId)}" class="sighting-lesson-link">NO.${String(s.lessonNumber).padStart(2, "0")}</a>
+                    <span class="sighting-place">${esc(loc ? `${loc.name}（${loc.region}）` : s.locationId)}</span>
+                    <span>${esc(s.note)}</span>
+                  </div>`;
+              })
+              .join("")}
           </div>
-        </div>
-
-        <div class="modal-story">
-          <h3 class="modal-section-title">🌿 認識這位自然鄰居</h3>
-          <p>${esc(sp.description)}</p>
-        </div>
-
-        <div class="callout-box callout-funfact">
-          <h4>💡 你知道嗎？</h4>
-          <p>${esc(sp.funFact)}</p>
-        </div>
-
-        ${
-          sp.safetyTip
-            ? `<div class="callout-box callout-safety">
-                <h4>⚠️ 戶外觀察安全小提醒</h4>
-                <p>${esc(sp.safetyTip)}</p>
-              </div>`
-            : ""
-        }
-
-        ${
-          sp.discussionQuestions?.length
-            ? `<div class="callout-box callout-discuss">
-                <h4>💬 給家長與老師的延伸提問：一起想一想</h4>
-                <ul>${sp.discussionQuestions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
-              </div>`
-            : ""
-        }
-
-        <div class="sightings-log">
-          <h3 class="modal-section-title">📍 我們的遇見紀錄（共 ${sp.sightings.length} 次）</h3>
-          ${sp.sightings
-            .map((s) => {
-              const loc = store.locationMap[s.locationId];
-              return `
-                <div class="sighting-entry">
-                  <span class="sighting-date">${esc(s.date)}</span>
-                  <a href="lessons.html?id=${encodeURIComponent(s.lessonId)}" class="sighting-lesson-link">第 ${String(s.lessonNumber).padStart(2, "0")} 堂</a>
-                  <span class="sighting-place">${esc(loc ? `${loc.name}（${loc.region}）` : s.locationId)}</span>
-                  <span>${esc(s.note)}</span>
-                </div>`;
-            })
-            .join("")}
         </div>
       `;
 
@@ -584,33 +591,33 @@
     const photoCount = photos.length;
 
     return `
-      <article class="species-card" data-open-species="${esc(sp.id)}" ${
+      <article class="journal-card species-card" data-open-species="${esc(sp.id)}" ${
         lessonId ? `data-lesson-id="${esc(lessonId)}"` : ""
-      } tabindex="0" role="button" aria-label="開啟 ${esc(sp.name)} 的深度觀察卡">
+      } tabindex="0" role="button" aria-label="開啟 ${esc(sp.name)} 的物種規格檔案">
         <div class="species-card-media">
           <img src="${esc(cover.thumb)}" alt="${esc(sp.name)}" loading="lazy" />
           ${
             origin
-              ? `<span class="origin-badge ${origin.className} media-origin-pin">${esc(origin.short)}</span>`
+              ? `<span class="origin-badge ${origin.className} card-origin-pin">${esc(origin.short)}</span>`
               : ""
           }
-          <span class="media-photo-count">📷 ${photoCount} 張</span>
+          <span class="card-photo-count">${photoCount} 張</span>
         </div>
         <div class="species-card-body">
-          <div class="species-card-meta">
+          <div class="species-card-top">
             ${
               cat
-                ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${cat.icon} ${esc(cat.label)}</span>`
+                ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${esc(cat.label)}</span>`
                 : ""
             }
-            <span class="sighting-mini">${lessonId ? "本堂觀察" : `觀察 ${meta.sightingCount} 次`}</span>
+            <span class="sighting-count-text">${lessonId ? "本場記錄" : `記錄 ${meta.sightingCount} 次`}</span>
           </div>
           <h3 class="species-card-name">${esc(sp.name)}</h3>
           <p class="species-card-sci">${esc(sp.scientificName)}</p>
           <p class="species-card-hook">${esc(sp.shortHook)}</p>
           <div class="species-card-footer">
-            <span>📍 ${esc(meta.locationNames.join("、"))}</span>
-            <span class="read-more-chip">翻開觀察卡 →</span>
+            <span class="card-location-text">${esc(meta.locationNames.join(" · "))}</span>
+            <span class="card-open-hint">檢視檔案 →</span>
           </div>
         </div>
       </article>`;

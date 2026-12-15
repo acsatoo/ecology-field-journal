@@ -48,14 +48,11 @@ window.EcologyApp.boot("collection", (store) => {
         const isActive = state.category === cat.id;
         return `
           <button type="button" class="cat-bar-row ${isActive ? "active" : ""}" data-filter-cat="${esc(cat.id)}">
-            <span class="cat-bar-label">
-              <span>${cat.icon}</span>
-              <span>${esc(cat.label)}</span>
-            </span>
+            <span class="cat-bar-label">${esc(cat.label)}</span>
             <span class="cat-bar-track">
               <span class="cat-bar-fill" style="width:${Math.max(pct, count > 0 ? 8 : 0)}%; background:${cat.color};"></span>
             </span>
-            <span class="cat-bar-count">${count} 種</span>
+            <span class="cat-bar-count">${count}</span>
           </button>`;
       })
       .join("");
@@ -77,14 +74,14 @@ window.EcologyApp.boot("collection", (store) => {
     const pillsEl = document.getElementById("category-filter-pills");
     const allBtn = `
       <button type="button" class="filter-pill ${state.category === "all" ? "active" : ""}" data-cat="all">
-        🌿 全部 (${store.species.length})
+        全部 (${store.species.length})
       </button>`;
     const catBtns = store.categories
       .map((cat) => {
         const count = store.species.filter((s) => s.category === cat.id).length;
         return `
           <button type="button" class="filter-pill ${state.category === cat.id ? "active" : ""}" data-cat="${esc(cat.id)}">
-            ${cat.icon} ${esc(cat.label)} (${count})
+            ${esc(cat.label)} (${count})
           </button>`;
       })
       .join("");
@@ -95,7 +92,7 @@ window.EcologyApp.boot("collection", (store) => {
       store.locations.forEach((loc) => {
         const opt = document.createElement("option");
         opt.value = loc.id;
-        opt.textContent = `📍 ${loc.name}（${loc.region}）`;
+        opt.textContent = `${loc.name}（${loc.region}）`;
         locSelect.appendChild(opt);
       });
     }
@@ -106,7 +103,7 @@ window.EcologyApp.boot("collection", (store) => {
       store.lessons.forEach((l) => {
         const opt = document.createElement("option");
         opt.value = l.id;
-        opt.textContent = `📅 第 ${String(l.number).padStart(2, "0")} 堂（${l.date}）`;
+        opt.textContent = `NO.${String(l.number).padStart(2, "0")}（${l.date}）`;
         lessonSelect.appendChild(opt);
       });
     }
@@ -216,13 +213,13 @@ window.EcologyApp.boot("collection", (store) => {
           <tr data-open-species="${esc(sp.id)}" tabindex="0" role="button" aria-label="開啟 ${esc(sp.name)} 的深度觀察卡">
             <td><img class="table-thumb" src="${esc(sp.photos[0].thumb)}" alt="${esc(sp.name)}" loading="lazy" /></td>
             <td>
-              <span class="table-species-name">${esc(sp.name)}</span>
-              <span class="table-species-sci">${esc(sp.scientificName)}</span>
+              <span class="table-name-main">${esc(sp.name)}</span>
+              <span class="table-name-sci">${esc(sp.scientificName)}</span>
             </td>
             <td>
               ${
                 cat
-                  ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${cat.icon} ${esc(cat.label)}</span>`
+                  ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${esc(cat.label)}</span>`
                   : ""
               }
             </td>

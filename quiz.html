@@ -7,8 +7,8 @@
   <meta name="description" content="給國小生的趣味自然生態小測驗：看圖猜猜這是什麼蟲、生態線索大偵探、台灣特有種與外來客大考驗！" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215-6" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261215-v2" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -16,34 +16,32 @@
   <main>
     <section class="page-banner" id="quiz-banner">
       <div class="container">
-        <div class="section-kicker">NATURE EXPLORER QUIZ</div>
-        <h1 class="page-title">🎯 自然小挑戰：猜猜這是誰？</h1>
-        <p class="section-lead">所有題目都來自我們上課拍到的真實自然照片！挑選一種玩法，看看你能認出幾位台灣自然鄰居吧！</p>
+        <div class="section-kicker">FIELD IDENTIFICATION CHALLENGE</div>
+        <h1 class="page-title">自然小挑戰：猜猜這是誰？</h1>
+        <p class="section-lead">所有題目皆取材自課堂實拍的真實自然影像。選擇一種模式，測試你能認出多少位台灣自然鄰居。</p>
       </div>
     </section>
 
-    <section class="journal-section" style="padding-top: 24px;">
+    <section class="journal-section" style="padding-top: 32px;">
       <div class="container">
         <!-- Stage 1: Game Mode Lobby -->
         <div id="quiz-lobby">
-          <!-- Mode Selection Cards -->
           <div class="quiz-mode-grid" id="quiz-mode-grid" role="radiogroup" aria-label="選擇遊戲模式"></div>
 
-          <!-- Scope & Difficulty Settings -->
           <div class="journal-card quiz-settings-panel">
             <div class="quiz-settings-row">
               <div class="quiz-setting-group">
-                <label class="quiz-setting-label" for="quiz-lesson-scope">📅 出題範圍（課堂）</label>
+                <label class="quiz-setting-label" for="quiz-lesson-scope">出題範圍</label>
                 <select id="quiz-lesson-scope" class="select-control quiz-scope-select"></select>
               </div>
 
               <div class="quiz-setting-group">
-                <span class="quiz-setting-label">🦋 生物主題</span>
+                <span class="quiz-setting-label">生物主題</span>
                 <div class="quiz-pill-group" id="quiz-topic-pills"></div>
               </div>
 
               <div class="quiz-setting-group">
-                <span class="quiz-setting-label">🔢 挑戰題數</span>
+                <span class="quiz-setting-label">挑戰題數</span>
                 <div class="quiz-pill-group" id="quiz-count-pills">
                   <button type="button" class="quiz-opt-pill" data-q-count="5">5 題暖身</button>
                   <button type="button" class="quiz-opt-pill active" data-q-count="10">10 題挑戰</button>
@@ -55,16 +53,15 @@
               <div class="quiz-pool-info" id="quiz-pool-info"></div>
               <div class="quiz-lobby-actions">
                 <button type="button" class="quiz-sound-btn" id="quiz-sound-toggle" aria-pressed="true" title="切換答題音效">
-                  🔊 音效開
+                  音效：開
                 </button>
-                <button type="button" class="btn btn-orange quiz-start-btn" id="btn-start-quiz">
-                  🚀 開始探險挑戰！
+                <button type="button" class="btn btn-signal quiz-start-btn" id="btn-start-quiz">
+                  開始探險挑戰 →
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Personal Best Ribbon (shown if played before) -->
           <div class="journal-card quiz-record-strip hidden" id="quiz-record-strip"></div>
         </div>
 
@@ -72,13 +69,13 @@
         <div id="quiz-stage" class="hidden">
           <div class="quiz-hud">
             <button type="button" class="back-to-archive-btn" id="btn-quiz-exit">
-              ← 換一種玩法
+              ← 更換模式
             </button>
             <div class="quiz-hud-stats">
-              <span class="quiz-hud-pill" id="hud-progress">第 1 / 10 題</span>
-              <span class="quiz-hud-pill quiz-hud-score" id="hud-score">⭐ 0 分</span>
-              <span class="quiz-hud-pill quiz-hud-streak hidden" id="hud-streak">🔥 連對 0 題</span>
-              <button type="button" class="quiz-sound-btn quiz-sound-mini" id="quiz-sound-toggle-stage" aria-pressed="true" title="切換音效">🔊</button>
+              <span class="quiz-hud-pill" id="hud-progress">01 / 10</span>
+              <span class="quiz-hud-pill quiz-hud-score" id="hud-score">0 PTS</span>
+              <span class="quiz-hud-pill quiz-hud-streak hidden" id="hud-streak">連對 0 題</span>
+              <button type="button" class="quiz-sound-btn quiz-sound-mini" id="quiz-sound-toggle-stage" aria-pressed="true" title="切換音效">音效開</button>
             </div>
           </div>
 
@@ -89,7 +86,7 @@
           <article class="journal-card quiz-question-card" id="quiz-question-card"></article>
         </div>
 
-        <!-- Stage 3: Results & Explorer Rank Certificate -->
+        <!-- Stage 3: Results & Explorer Credential -->
         <div id="quiz-result" class="hidden"></div>
       </div>
     </section>
@@ -97,8 +94,8 @@
 
   <div id="site-footer-mount"></div>
 
-  <script src="data/site-config.js?v=20261215-6"></script>
-  <script src="js/common.js?v=20261215-6"></script>
-  <script src="js/quiz.js?v=20261215-6"></script>
+  <script src="data/site-config.js?v=20261215-v2"></script>
+  <script src="js/common.js?v=20261215-v2"></script>
+  <script src="js/quiz.js?v=20261215-v2"></script>
 </body>
 </html>

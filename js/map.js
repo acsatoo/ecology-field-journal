@@ -42,57 +42,57 @@ window.EcologyApp.boot("map", (store) => {
           <article class="journal-card location-card ${isActive ? "active" : ""}" data-select-location="${esc(loc.id)}">
             <div class="location-header">
               <div>
-                <div class="location-region">📍 ${esc(loc.region)}・${esc(loc.elevation)}</div>
+                <div class="location-region">${esc(loc.region)} · ${esc(loc.elevation)}</div>
                 <h2 class="location-name">${esc(loc.name)}</h2>
-                ${loc.alias ? `<div class="location-alias">又稱：${esc(loc.alias)}</div>` : ""}
+                ${loc.alias ? `<div class="location-alias">${esc(loc.alias)}</div>` : ""}
               </div>
-              <a href="collection.html?loc=${encodeURIComponent(loc.id)}" class="btn btn-secondary" style="padding:7px 14px; font-size:0.82rem;">
-                查看此地統整 →
+              <a href="collection.html?loc=${encodeURIComponent(loc.id)}" class="btn btn-secondary" style="padding:7px 14px; font-size:0.8rem;">
+                此地物種 →
               </a>
             </div>
 
             <div class="location-stats-row">
               <div class="loc-stat-box">
-                <span class="loc-stat-num">${stats.visitCount} 次</span>
-                <span class="loc-stat-label">造訪上課次數</span>
+                <span class="loc-stat-num">${String(stats.visitCount).padStart(2, "0")}</span>
+                <span class="loc-stat-label">造訪場次</span>
               </div>
               <div class="loc-stat-box">
-                <span class="loc-stat-num">${stats.speciesCount} 種</span>
-                <span class="loc-stat-label">累計發現物種</span>
+                <span class="loc-stat-num">${String(stats.speciesCount).padStart(2, "0")}</span>
+                <span class="loc-stat-label">累計物種</span>
               </div>
             </div>
 
             <div class="habitat-tags">
-              ${(loc.habitats || []).map((h) => `<span class="habitat-tag"># ${esc(h)}</span>`).join("")}
+              ${(loc.habitats || []).map((h) => `<span class="habitat-tag">${esc(h)}</span>`).join("")}
             </div>
 
             <p class="location-desc">${esc(loc.description)}</p>
 
             ${
               loc.tips
-                ? `<div class="location-tips"><strong>🎒 生態課小叮嚀：</strong>${esc(loc.tips)}</div>`
+                ? `<div class="location-tips"><strong>田野觀察提醒：</strong>${esc(loc.tips)}</div>`
                 : ""
             }
 
             <div class="location-visits-list">
-              <h4 class="location-species-title">📅 在這裡上過的課（點擊看當次相簿）：</h4>
+              <h4 class="location-species-title">出隊紀錄</h4>
               <div class="species-chip-list">
                 ${stats.visits
                   .map(
                     (l) =>
-                      `<a href="lessons.html?id=${encodeURIComponent(l.id)}" class="species-chip lesson-visit-chip">第 ${String(l.number).padStart(2, "0")} 堂｜${esc(l.date)}（${l.photoCount} 張照）</a>`
+                      `<a href="lessons.html?id=${encodeURIComponent(l.id)}" class="species-chip lesson-visit-chip">NO.${String(l.number).padStart(2, "0")} · ${esc(l.date)}（${l.photoCount} 張）</a>`
                   )
                   .join("")}
               </div>
             </div>
 
             <div class="location-species-list">
-              <h4 class="location-species-title">🌿 在這裡收集到的生物（點擊直接看觀察卡）：</h4>
+              <h4 class="location-species-title">當地記錄物種（點擊檢視規格檔案）</h4>
               <div class="species-chip-list">
                 ${stats.speciesList
                   .map(
                     (sp) =>
-                      `<button type="button" class="species-chip" data-open-species="${esc(sp.id)}">${store.categoryMap[sp.category]?.icon || ""} ${esc(sp.name.split("（")[0])}</button>`
+                      `<button type="button" class="species-chip" data-open-species="${esc(sp.id)}">${esc(sp.name.split("（")[0])}</button>`
                   )
                   .join("")}
               </div>
@@ -121,7 +121,7 @@ window.EcologyApp.boot("map", (store) => {
       const shortName = loc.name.split("（")[0];
       const pinIcon = L.divIcon({
         className: "custom-map-pin",
-        html: `<div class="pin-bubble"><span>🚩 ${esc(shortName)}</span><span class="pin-count">${stats.speciesCount}種</span></div>`,
+        html: `<div class="pin-bubble"><span>${esc(shortName)}</span><span class="pin-count">${stats.speciesCount}</span></div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
         popupAnchor: [0, -38]
@@ -133,13 +133,13 @@ window.EcologyApp.boot("map", (store) => {
       }).addTo(mapInstance);
       marker.bindPopup(
         `<div style="font-family:'Noto Sans TC',sans-serif; min-width:200px; line-height:1.55;">
-          <strong style="font-size:15px; color:#1E442F;">${esc(loc.name)}</strong><br/>
+          <strong style="font-size:15px; color:#141916;">${esc(loc.name)}</strong><br/>
           <span style="font-size:12px; color:#666;">${esc(loc.address)}</span><br/>
           <div style="margin-top:6px; font-size:13px;">
-            🗓️ 造訪：<strong>${stats.visitCount}</strong> 次　🦋 收集：<strong>${stats.speciesCount}</strong> 種生物
+            造訪 <strong>${stats.visitCount}</strong> 次 · 記錄 <strong>${stats.speciesCount}</strong> 種物種
           </div>
           <div style="margin-top:8px;">
-            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#D97236; font-weight:700; font-size:12px;">前往此地生物統整 →</a>
+            <a href="collection.html?loc=${encodeURIComponent(loc.id)}" style="color:#D4622B; font-weight:700; font-size:12px;">檢視此地物種 →</a>
           </div>
         </div>`
       );

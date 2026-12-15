@@ -3,70 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小小自然探險手帳｜每月生態課觀察誌</title>
-  <meta name="description" content="親子與師生共讀的每月戶外生態課紀錄網站：每次上課獨立相簿、跨課程生物收集統整與探險足跡地圖。" />
+  <title>小小自然探險誌｜台灣生態田野檔案</title>
+  <meta name="description" content="親子與師生共讀的每月戶外生態觀察檔案：滿版微距影像、跨課程物種規格圖鑑、探險足跡地圖與趣味自然挑戰。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215-6" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261215-v2" />
 </head>
-<body>
+<body class="page-home">
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Hero Section: Field Journal Cover -->
-    <section class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="journal-pill">
-            <span class="dot"></span>
-            <span id="hero-badge">親子・師生自然觀察誌</span>
+    <!-- Section 1: Full-Bleed Automotive-Grade Editorial Hero (Dark Showroom) -->
+    <section class="cinema-hero" id="cinema-hero" aria-label="精選生態影像展演">
+      <div class="cinema-backdrop" id="cinema-backdrop"></div>
+      <div class="cinema-scrim" aria-hidden="true"></div>
+
+      <div class="container cinema-inner">
+        <div class="cinema-content">
+          <div class="cinema-eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span id="hero-badge">TAIWAN FIELD ARCHIVE · 2024 — 2026</span>
           </div>
-          <h1 class="hero-title" id="hero-title">小小自然探險手帳</h1>
-          <p class="hero-subtitle" id="hero-subtitle"></p>
-          <p class="hero-desc" id="hero-desc"></p>
+          <h1 class="cinema-title" id="hero-title">小小自然探險手帳</h1>
+          <p class="cinema-subtitle" id="hero-subtitle"></p>
 
-          <div class="kpi-stamps" id="kpi-stamps"></div>
-
-          <div class="hero-actions">
-            <a href="lessons.html" class="btn btn-primary">📅 選擇課程看照片</a>
-            <a href="collection.html" class="btn btn-secondary">📊 生物收集統整</a>
+          <div class="cinema-actions">
+            <a href="lessons.html" class="btn btn-signal">探索探險紀錄 →</a>
+            <a href="collection.html" class="btn btn-ghost-light">檢視物種圖鑑</a>
+            <a href="quiz.html" class="btn btn-ghost-light">自然小挑戰</a>
           </div>
         </div>
 
-        <div class="hero-collage" id="hero-collage" aria-label="精選自然發現拍立得"></div>
+        <!-- Bottom-Right Slide Switcher (Rivian / Polestar style) -->
+        <div class="cinema-switcher" id="cinema-switcher" aria-label="切換首頁精選影像"></div>
       </div>
-    </section>
 
-    <!-- 3 Main Section Portals -->
-    <section class="journal-section section-tinted">
-      <div class="container">
-        <div class="section-heading">
-          <div class="section-kicker">EXPLORE THE JOURNAL</div>
-          <h2 class="section-title">翻開我們的自然觀察單元</h2>
-          <p class="section-lead">我們把每次上課的獨立相簿、跨課程收集統計表與探險地圖分開整理，逛起來更輕鬆清爽！</p>
+      <!-- Anchored Telemetry Spec Bar -->
+      <div class="cinema-telemetry-bar">
+        <div class="container">
+          <div class="telemetry-grid" id="kpi-stamps"></div>
         </div>
-        <div class="portal-grid" id="portal-cards"></div>
       </div>
     </section>
 
-    <!-- Latest Class Spotlight -->
-    <section class="journal-section">
+    <!-- Section 2: Light Mineral Stone — Architectural 4-Module Index -->
+    <section class="showroom-section section-light">
       <div class="container">
-        <div class="section-heading">
-          <div class="section-kicker">LATEST EXPEDITION</div>
-          <h2 class="section-title">最新一次生態課紀錄</h2>
-          <p class="section-lead">點選下方照片可立即放大欣賞，或進入「課程與相簿」瀏覽該堂課的完整照片牆與所有細節。</p>
+        <div class="editorial-heading">
+          <div class="section-kicker">01 / FIELD ARCHIVE INDEX</div>
+          <div class="heading-split">
+            <h2 class="section-title">四大自然觀察單元</h2>
+            <p class="section-lead">將歷次戶外課程相簿、跨場次物種圖鑑、足跡地圖與趣味測驗各自獨立，結構俐落、專注於影像與自然知識本身。</p>
+          </div>
+        </div>
+        <div class="arch-portal-grid" id="portal-cards"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Dark Obsidian Showroom — Latest Expedition Spotlight -->
+    <section class="showroom-section section-dark">
+      <div class="container">
+        <div class="editorial-heading heading-dark">
+          <div class="section-kicker">02 / LATEST DISPATCH</div>
+          <div class="heading-split">
+            <h2 class="section-title">最新一次田野紀錄</h2>
+            <p class="section-lead">在深墨展廳中近距離欣賞每一次微距快門；點選任一影像可立即全螢幕檢視高解析細節。</p>
+          </div>
         </div>
         <div id="latest-lesson-spotlight"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Light Stone — Curated Taiwan Endemic & Highlight Specimens -->
+    <section class="showroom-section section-light">
+      <div class="container">
+        <div class="editorial-heading">
+          <div class="section-kicker">03 / CURATED SPECIMENS</div>
+          <div class="heading-split">
+            <h2 class="section-title">珍稀與代表物種精選</h2>
+            <p class="section-lead">精選歷次生態課遇見的台灣特有種與最具故事性的自然鄰居，點擊即可翻開完整物種規格檔案。</p>
+          </div>
+        </div>
+        <div class="specimen-showcase-grid" id="specimen-showcase"></div>
       </div>
     </section>
   </main>
 
   <div id="site-footer-mount"></div>
 
-  <script src="data/site-config.js?v=20261215-6"></script>
-  <script src="js/common.js?v=20261215-6"></script>
-  <script src="js/home.js?v=20261215-6"></script>
+  <script src="data/site-config.js?v=20261215-v2"></script>
+  <script src="js/common.js?v=20261215-v2"></script>
+  <script src="js/home.js?v=20261215-v2"></script>
 </body>
 </html>

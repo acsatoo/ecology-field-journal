@@ -106,9 +106,9 @@ window.EcologyApp.boot("lessons", (store) => {
 
     const totalPhotos = visibleLessons.reduce((sum, l) => sum + l.photoCount, 0);
     document.getElementById("archive-count-note").textContent =
-      `共 ${visibleLessons.length} 堂生態課 · ${totalPhotos} 張自然紀錄照`;
+      `${visibleLessons.length} EXPEDITIONS · ${totalPhotos} FRAMES`;
 
-    // Render 3-column editorial album cards
+    // Render 3-column editorial album cards (clean, zero emojis)
     document.getElementById("lesson-archive-grid").innerHTML = visibleLessons
       .map((l) => {
         const shortLoc = getShortLocName(l);
@@ -120,20 +120,20 @@ window.EcologyApp.boot("lessons", (store) => {
             data-open-lesson="${esc(l.id)}"
           >
             <div class="lac-cover">
-              ${cover ? `<img src="${esc(cover)}" alt="${esc(shortLoc)} 生態課封面" loading="lazy" />` : `<div class="lac-placeholder">🌿</div>`}
-              <span class="lac-num-badge">第 ${String(l.number).padStart(2, "0")} 堂</span>
+              ${cover ? `<img src="${esc(cover)}" alt="${esc(shortLoc)} 生態課封面" loading="lazy" />` : `<div class="lac-placeholder">ARCHIVE</div>`}
+              <span class="lac-num-badge">NO.${String(l.number).padStart(2, "0")}</span>
             </div>
             <div class="lac-body">
               <div class="lac-meta-top">
                 <span>${esc(l.date)}</span>
                 <span class="lac-dot">·</span>
-                <span>📍 ${esc(shortLoc)}</span>
+                <span>${esc(shortLoc)}</span>
               </div>
               <h2 class="lac-title">${esc(l.title)}</h2>
               <p class="lac-excerpt">${esc(l.summary)}</p>
               <div class="lac-footer">
-                <span class="lac-stats">📷 ${l.photoCount} 張　🦋 ${l.speciesCount} 種</span>
-                <span class="lac-cta">翻開相簿 →</span>
+                <span class="lac-stats">${l.photoCount} 張影像 · ${l.speciesCount} 種物種</span>
+                <span class="lac-cta">開啟相簿 →</span>
               </div>
             </div>
           </a>`;
@@ -175,47 +175,60 @@ window.EcologyApp.boot("lessons", (store) => {
     const shortLoc = getShortLocName(lesson);
     document.title = `第 ${String(lesson.number).padStart(2, "0")} 堂 ${shortLoc}｜${store.site.title}`;
 
-    // Lesson Info Header Card (clean: no timeRange)
+    // Lesson Dossier Header Card (Dark Obsidian Top + Crisp Stone Body)
     document.getElementById("lesson-detail-card").innerHTML = `
-      <div class="lesson-top">
-        <div class="lesson-stamp-group">
-          <span class="lesson-num-stamp">第 ${String(lesson.number).padStart(2, "0")} 堂課</span>
-          <span class="lesson-date-stamp">${esc(lesson.date)}</span>
-          <span class="lesson-meta-chip">🌤️ ${esc(lesson.season)}</span>
-          ${
-            loc
-              ? `<a href="map.html?loc=${encodeURIComponent(loc.id)}" class="lesson-meta-chip lesson-loc-link">📍 ${esc(loc.name)}（${esc(loc.region)}）</a>`
-              : ""
-          }
+      <div class="dossier-top">
+        <div class="lesson-top">
+          <div class="lesson-stamp-group">
+            <span class="lesson-num-stamp">EXPEDITION ${String(lesson.number).padStart(2, "0")}</span>
+            <span class="lesson-date-stamp">${esc(lesson.date)}</span>
+            <span class="lesson-meta-chip">${esc(lesson.season)}</span>
+            ${
+              loc
+                ? `<a href="map.html?loc=${encodeURIComponent(loc.id)}" class="lesson-meta-chip lesson-loc-link">${esc(loc.name)} · ${esc(loc.region)}</a>`
+                : ""
+            }
+          </div>
+          <div class="lesson-top-actions">
+            ${
+              lesson.pcloudAlbumUrl
+                ? `<a href="${esc(lesson.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-signal" style="padding:8px 16px; font-size:0.82rem;">
+                    pCloud 原圖相簿 ↗
+                  </a>`
+                : ""
+            }
+          </div>
         </div>
-        <div class="lesson-top-actions">
-          ${
-            lesson.pcloudAlbumUrl
-              ? `<a href="${esc(lesson.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-orange" style="padding:8px 16px; font-size:0.86rem;">
-                  ☁️ pCloud 高畫質原圖相簿
-                </a>`
-              : ""
-          }
+
+        <h1 class="lesson-title">${esc(lesson.title)}</h1>
+
+        <div class="dossier-specs">
+          <div class="dspec-item">
+            <span class="dspec-label">ARCHIVE DIRECTORY · 獨立相簿目錄</span>
+            <span class="dspec-val">${esc(lesson.folderName)}</span>
+          </div>
+          <div class="dspec-item">
+            <span class="dspec-label">CAPTURED FRAMES · 收錄影像</span>
+            <span class="dspec-val">${lesson.photoCount} 張無臉部自然照</span>
+          </div>
+          <div class="dspec-item">
+            <span class="dspec-label">RECORDED SPECIES · 發現物種</span>
+            <span class="dspec-val">${lesson.speciesCount} 種生態紀錄</span>
+          </div>
         </div>
       </div>
 
-      <div class="folder-badge-row">
-        <span class="folder-chip">📁 獨立照片目錄：<strong>${esc(lesson.folderName)}</strong></span>
-        <span class="folder-chip">📷 本堂共 <strong>${lesson.photoCount}</strong> 張紀錄照</span>
-        <span class="folder-chip">🦋 發現 <strong>${lesson.speciesCount}</strong> 種生物</span>
+      <div class="dossier-body">
+        <p class="lesson-summary">${esc(lesson.summary)}</p>
+        ${
+          lesson.highlights?.length
+            ? `<div class="lesson-highlights">
+                <h4>FIELD HIGHLIGHTS · 本堂觀察亮點</h4>
+                <ul>${lesson.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+              </div>`
+            : ""
+        }
       </div>
-
-      <h1 class="lesson-title">${esc(lesson.title)}</h1>
-      <p class="lesson-summary">${esc(lesson.summary)}</p>
-
-      ${
-        lesson.highlights?.length
-          ? `<div class="lesson-highlights">
-              <h4>✨ 本堂課觀察亮點</h4>
-              <ul>${lesson.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
-            </div>`
-          : ""
-      }
     `;
 
     updatePagerButtons();
@@ -240,22 +253,21 @@ window.EcologyApp.boot("lessons", (store) => {
       expandBtn.classList.toggle("active", state.expandAllPhotos);
       expandBtn.setAttribute("aria-pressed", String(state.expandAllPhotos));
       expandBtn.textContent = state.expandAllPhotos
-        ? `🗂️ 依生物收合 (${lesson.speciesCount} 組)`
-        : `🖼️ 展開全部原照 (${lesson.photoCount} 張)`;
+        ? `依生物收合 (${lesson.speciesCount})`
+        : `展開全部原照 (${lesson.photoCount})`;
     }
 
     const hintEl = document.getElementById("photo-filter-hint");
     if (hintEl) {
       hintEl.textContent = state.expandAllPhotos
-        ? "💡 目前已展開本堂全部原照；點擊照片可全螢幕放大並左右滑動瀏覽整本相簿，點擊「觀察卡 →」可看深度介紹。"
-        : "💡 同一生物的多張照片已自動收合為一張封面（標示「📷 N 張」），點擊照片即可展開左右滑動瀏覽該生物的全部照片；點擊「觀察卡 →」可看深度介紹。";
+        ? "目前已展開本堂全部原照；點擊影像可全螢幕放大並左右切換，點擊「規格檔案 →」檢視完整介紹。"
+        : "同一物種的多張影像已自動整併為一張封面（標示張數），點擊影像即可展開瀏覽該物種全部照片；點擊「規格檔案 →」閱讀深度介紹。";
     }
 
     const photoFilterEl = document.getElementById("lesson-photo-filters");
     const wallEl = document.getElementById("lesson-photo-wall");
 
     if (!state.expandAllPhotos) {
-      // Default Grouped View: 1 cover card per organism (click photo to expand all shots of that organism!)
       const allPill = `
         <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
           全部 (${lesson.observations.length})
@@ -266,7 +278,7 @@ window.EcologyApp.boot("lessons", (store) => {
           if (cnt === 0) return "";
           return `
             <button type="button" class="filter-pill ${state.photoCategory === cat.id ? "active" : ""}" data-photo-cat="${esc(cat.id)}">
-              ${cat.icon} ${esc(cat.label)} (${cnt})
+              ${esc(cat.label)} (${cnt})
             </button>`;
         })
         .join("");
@@ -279,7 +291,6 @@ window.EcologyApp.boot("lessons", (store) => {
 
       wallEl.innerHTML = filteredObs
         .map((obs, idx) => {
-          const cat = store.categoryMap[obs.category];
           const hero = obs.photos[0];
           const count = obs.photos.length;
           const isStacked = count > 1;
@@ -289,18 +300,18 @@ window.EcologyApp.boot("lessons", (store) => {
                 <img src="${esc(hero.thumb)}" alt="${esc(obs.name)} - ${esc(hero.caption)}" loading="lazy" />
                 ${
                   isStacked
-                    ? `<span class="album-photo-no album-stack-badge">📷 ${count} 張</span>`
+                    ? `<span class="album-photo-no album-stack-badge">${count} FRAMES</span>`
                     : hero.photoNo
                       ? `<span class="album-photo-no">#${esc(hero.photoNo)}</span>`
                       : ""
                 }
-                <span class="album-zoom-icon" aria-hidden="true">${isStacked ? "展開" : "🔍"}</span>
+                <span class="album-zoom-icon" aria-hidden="true">${isStacked ? "展開影像" : "放大"}</span>
               </div>
               <figcaption class="album-photo-meta">
                 <div class="album-photo-head">
-                  <strong class="album-photo-species">${cat ? cat.icon : ""} ${esc(obs.name.split("（")[0])}</strong>
+                  <strong class="album-photo-species">${esc(obs.name.split("（")[0])}</strong>
                   <button type="button" class="album-info-btn" data-open-species="${esc(obs.id)}" data-lesson-id="${esc(lesson.id)}">
-                    觀察卡 →
+                    規格檔案 →
                   </button>
                 </div>
                 <p class="album-photo-cap">${esc(hero.caption || obs.shortHook || "")}</p>
@@ -322,10 +333,9 @@ window.EcologyApp.boot("lessons", (store) => {
         });
       });
     } else {
-      // Optional Expanded View: every individual photo flat
       const allPill = `
         <button type="button" class="filter-pill ${state.photoCategory === "all" ? "active" : ""}" data-photo-cat="all">
-          📷 全部照片 (${lesson.photoCount})
+          全部影像 (${lesson.photoCount})
         </button>`;
       const catPills = store.categories
         .map((cat) => {
@@ -333,7 +343,7 @@ window.EcologyApp.boot("lessons", (store) => {
           if (cnt === 0) return "";
           return `
             <button type="button" class="filter-pill ${state.photoCategory === cat.id ? "active" : ""}" data-photo-cat="${esc(cat.id)}">
-              ${cat.icon} ${esc(cat.label)} (${cnt})
+              ${esc(cat.label)} (${cnt})
             </button>`;
         })
         .join("");
@@ -346,19 +356,18 @@ window.EcologyApp.boot("lessons", (store) => {
 
       wallEl.innerHTML = filteredPhotos
         .map((p, idx) => {
-          const cat = store.categoryMap[p.category];
           return `
             <figure class="album-photo-card">
               <div class="album-photo-frame" data-wall-lightbox="${idx}" tabindex="0" role="button" aria-label="全螢幕檢視 #${esc(p.photoNo)} ${esc(p.speciesName)}">
                 <img src="${esc(p.thumb)}" alt="${esc(p.speciesName)} - ${esc(p.caption)}" loading="lazy" />
                 ${p.photoNo ? `<span class="album-photo-no">#${esc(p.photoNo)}</span>` : ""}
-                <span class="album-zoom-icon" aria-hidden="true">🔍</span>
+                <span class="album-zoom-icon" aria-hidden="true">放大</span>
               </div>
               <figcaption class="album-photo-meta">
                 <div class="album-photo-head">
-                  <strong class="album-photo-species">${cat ? cat.icon : ""} ${esc(p.speciesName.split("（")[0])}</strong>
+                  <strong class="album-photo-species">${esc(p.speciesName.split("（")[0])}</strong>
                   <button type="button" class="album-info-btn" data-open-species="${esc(p.speciesId)}" data-lesson-id="${esc(lesson.id)}">
-                    觀察卡 →
+                    規格檔案 →
                   </button>
                 </div>
                 <p class="album-photo-cap">${esc(p.caption)}</p>

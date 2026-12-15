@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>課程紀錄與相簿｜小小自然探險手帳</title>
+  <title>探險紀錄與相簿｜小小自然探險手帳</title>
   <meta name="description" content="依月份自由選擇每一次生態課的獨立照片目錄，瀏覽完整照片牆、本堂發現生物與 pCloud 高畫質原圖。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215-6" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261215-v2" />
 </head>
 <body>
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Archive Banner (shown only on All-Lessons Index view) -->
+    <!-- Archive Banner (Dark Editorial Header) -->
     <section class="page-banner" id="lessons-archive-banner">
       <div class="container">
-        <div class="section-kicker">MONTHLY CLASS ALBUMS</div>
-        <h1 class="page-title">📅 每次課程紀錄與相簿</h1>
-        <p class="section-lead">每一次戶外生態課都有專屬的獨立相簿。點擊任一場次，翻開當天的自然觀察紀錄與完整照片牆。</p>
+        <div class="section-kicker">EXPEDITION ARCHIVE</div>
+        <h1 class="page-title">每次探險紀錄與相簿</h1>
+        <p class="section-lead">每一次戶外生態課皆保有專屬的獨立影像目錄。點擊任一場次，翻開當天的田野筆記與微距影像集。</p>
       </div>
     </section>
 
     <!-- View 1: All Lessons Archive Grid -->
-    <section class="journal-section" id="lessons-archive-view" style="padding-top: 26px;">
+    <section class="journal-section" id="lessons-archive-view" style="padding-top: 32px;">
       <div class="container">
         <div class="archive-toolbar">
           <div class="album-year-pills" id="archive-year-pills" role="tablist" aria-label="依年份篩選課程"></div>
@@ -35,30 +35,29 @@
     </section>
 
     <!-- View 2: Single Lesson Detail (clean single-line nav + full-width content) -->
-    <section class="journal-section hidden" id="lesson-detail-view" style="padding-top: 24px;">
+    <section class="journal-section hidden" id="lesson-detail-view" style="padding-top: 28px;">
       <div class="container">
-        <!-- Ultra-clean single-line bar: Back to All Lessons | Prev / Next Lesson -->
         <nav class="lesson-detail-topbar" aria-label="課程切換導覽">
           <a href="lessons.html" class="back-to-archive-btn" id="btn-back-archive">
-            ← 回到所有課程
+            ← 返回全部探險紀錄
           </a>
           <div class="lesson-pager-group">
-            <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一堂</button>
-            <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一堂 →</button>
+            <button type="button" class="pager-btn" data-step-lesson="older" id="btn-prev-lesson">← 上一場</button>
+            <button type="button" class="pager-btn" data-step-lesson="newer" id="btn-next-lesson">下一場 →</button>
           </div>
         </nav>
 
-        <!-- Active Lesson Detail Card -->
-        <div class="journal-card lesson-card" id="lesson-detail-card" style="margin-bottom: 22px;"></div>
+        <!-- Active Lesson Detail Dossier -->
+        <div class="journal-card lesson-card lesson-dossier" id="lesson-detail-card" style="margin-bottom: 28px;"></div>
 
-        <!-- Sub-view Switcher: Photo Wall (Grouped by Species by Default) vs. Species Cards -->
+        <!-- Sub-view Switcher -->
         <div class="lesson-subnav lesson-subnav-centered">
           <div class="view-switcher lesson-big-switcher" role="tablist" aria-label="切換本堂檢視方式">
             <button type="button" class="view-btn active" data-lesson-subtab="photos" aria-pressed="true">
-              📷 本堂照片牆 (<span id="tab-photos-count">0</span>)
+              本堂影像牆 (<span id="tab-photos-count">0</span>)
             </button>
             <button type="button" class="view-btn" data-lesson-subtab="species" aria-pressed="false">
-              🌿 本堂發現生物 (<span id="tab-species-count">0</span>)
+              本堂物種檔案 (<span id="tab-species-count">0</span>)
             </button>
           </div>
         </div>
@@ -87,8 +86,8 @@
 
   <div id="site-footer-mount"></div>
 
-  <script src="data/site-config.js?v=20261215-6"></script>
-  <script src="js/common.js?v=20261215-6"></script>
-  <script src="js/lessons.js?v=20261215-6"></script>
+  <script src="data/site-config.js?v=20261215-v2"></script>
+  <script src="js/common.js?v=20261215-v2"></script>
+  <script src="js/lessons.js?v=20261215-v2"></script>
 </body>
 </html>

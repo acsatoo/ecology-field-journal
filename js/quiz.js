@@ -15,51 +15,51 @@ window.EcologyApp.boot("quiz", (store) => {
   const MODES = [
     {
       id: "photo",
-      icon: "🔍",
-      badge: "最受歡迎",
+      num: "01",
+      badge: "POPULAR",
       title: "看圖猜猜我是誰",
-      desc: "看我們上課拍到的真實自然照片，從 4 個名字裡猜出這位自然鄰居是誰！",
-      tag: "考驗觀察力"
+      desc: "觀察上課拍到的真實微距影像，從 4 個選項中辨識出這位自然鄰居。",
+      tag: "VISUAL IDENTIFICATION"
     },
     {
       id: "clue",
-      icon: "🕵️",
-      badge: "動腦推理",
+      num: "02",
+      badge: "REASONING",
       title: "生態線索大偵探",
-      desc: "先看一段有趣的特徵與「你知道嗎」線索推理，答完再翻開真實照片揭曉答案！",
-      tag: "考驗自然知識"
+      desc: "先從自然特徵與趣味線索推理答案，作答後立刻揭曉真實照片。",
+      tag: "FIELD DEDUCTION"
     },
     {
       id: "origin",
-      icon: "⭐",
-      badge: "保育達人",
+      num: "03",
+      badge: "CONSERVATION",
       title: "特有種 vs. 外來客",
-      desc: "看看照片，分辨牠是「台灣特有種」、「原生種」、「外來入侵種」還是「栽培馴養」！",
-      tag: "考驗生態身世"
+      desc: "辨認每一種生物屬於「台灣特有種」、「原生種」、「外來入侵種」或「栽培馴養」。",
+      tag: "ECOLOGY STATUS"
     }
   ];
 
   const TOPICS = [
-    { id: "all", label: "全部生物", icon: "🌈", cats: null },
-    { id: "insect", label: "昆蟲大挑戰", icon: "🦋", cats: ["insect"] },
-    { id: "spider", label: "蜘蛛大挑戰", icon: "🕷️", cats: ["spider"] },
-    { id: "plant", label: "植物大挑戰", icon: "🌿", cats: ["plant", "fungi"] },
-    { id: "animal", label: "鳥魚蛙與其他", icon: "🐦", cats: ["bird", "fish", "herp", "mammal", "invertebrate"] }
+    { id: "all", label: "全部生物", cats: null },
+    { id: "insect", label: "昆蟲專場", cats: ["insect"] },
+    { id: "spider", label: "蜘蛛專場", cats: ["spider"] },
+    { id: "plant", label: "植物與真菌", cats: ["plant", "fungi"] },
+    { id: "animal", label: "鳥魚蛙與其他", cats: ["bird", "fish", "herp", "mammal", "invertebrate"] }
   ];
 
   const PRAISE_LINES = [
-    "🎉 太厲害了！一猜就中！",
-    "🌟 超級自然好眼力！",
-    "👏 賓果！你是森林小專家！",
-    "✨ 哇～連這個都難不倒你！",
-    "🥳 答對囉！觀察力滿分！"
+    "太厲害了！一猜就中。",
+    "超級敏銳的自然觀察眼！",
+    "完全正確，你是森林小專家！",
+    "答對了！連這個都難不倒你！",
+    "漂亮！觀察力滿分！"
   ];
 
   const ENCOURAGE_LINES = [
-    "🌱 差一點點！下次一定認得出來～",
-    "🧭 沒關係，現在又多認識一位新朋友啦！",
-    "💡 原來是牠呀！看看下面的小故事記起來吧！",
-    "🔎 好題目！多看一次照片印象超深刻！"
+    "差一點點，下次一定認得出來！",
+    "沒關係，現在又多認識一位自然鄰居了。",
+    "原來是牠！看看下面的自然小知識記起來吧。",
+    "很好的題目，多看一次照片印象會超深刻！"
   ];
 
   const state = {
@@ -247,23 +247,22 @@ window.EcologyApp.boot("quiz", (store) => {
 
       if (state.mode === "origin") {
         const originOptions = [
-          { id: "endemic", icon: "⭐", label: "台灣特有種", sub: "全世界只有台灣才有" },
-          { id: "native", icon: "🌱", label: "台灣原生種", sub: "台灣自然演化土生土長" },
-          { id: "invasive", icon: "⚠️", label: "外來入侵種", sub: "人為引入、可能影響本土生態" },
-          { id: "cultivated", icon: "🪴", label: "栽培／馴養", sub: "人類栽種植物或校園馴養水禽" }
+          { id: "endemic", label: "台灣特有種", sub: "全世界只有台灣才有" },
+          { id: "native", label: "台灣原生種", sub: "台灣自然演化土生土長" },
+          { id: "invasive", label: "外來入侵種", sub: "人為引入、可能影響本土生態" },
+          { id: "cultivated", label: "栽培／馴養", sub: "人類栽種植物或校園馴養水禽" }
         ];
         return {
           mode: "origin",
           species: sp,
           photo,
-          prompt: `猜猜看「${shortName(sp.name)}」在台灣是什麼身世呢？`,
-          hint: `線索：牠常出沒在「${maskSpeciesName(sp.habitat, sp)}」`,
+          prompt: `猜猜看「${shortName(sp.name)}」在台灣是什麼身世？`,
+          hint: `棲地線索：常出沒在「${maskSpeciesName(sp.habitat, sp)}」`,
           correctId: sp.origin,
           options: originOptions
         };
       }
 
-      // Photo or Clue mode: pick 3 smart distractors (same category first!)
       const sameCat = shuffle(allSpecies.filter((other) => other.id !== sp.id && other.category === sp.category));
       const diffCat = shuffle(allSpecies.filter((other) => other.id !== sp.id && other.category !== sp.category));
       const distractors = [...sameCat, ...diffCat].slice(0, 3);
@@ -272,7 +271,6 @@ window.EcologyApp.boot("quiz", (store) => {
         const c = store.categoryMap[item.category];
         return {
           id: item.id,
-          icon: c ? c.icon : "🌿",
           label: shortName(item.name),
           sub: c ? c.label : ""
         };
@@ -288,22 +286,21 @@ window.EcologyApp.boot("quiz", (store) => {
           mode: "clue",
           species: sp,
           photo,
-          prompt: "根據下面的自然線索，猜猜這位神秘鄰居是誰？",
+          prompt: "根據以下自然線索，推理這位神秘鄰居是誰？",
           cluePrimary: maskedHook || maskedAppear,
           clueSecondary: maskedFun,
-          hint: `分類提示：牠屬於「${cat ? `${cat.icon} ${cat.label}` : "自然生物"}」，喜歡住在「${maskSpeciesName(sp.habitat, sp)}」`,
+          hint: `分類提示：屬於「${cat ? cat.label : "自然生物"}」，常棲息於「${maskSpeciesName(sp.habitat, sp)}」`,
           correctId: sp.id,
           options
         };
       }
 
-      // Default: photo mode
       return {
         mode: "photo",
         species: sp,
         photo,
-        prompt: "仔細看看這張上課拍的照片，猜猜牠是誰？",
-        hint: `小線索：${cat ? `${cat.icon} ${cat.label}` : ""} · ${maskedHook}`,
+        prompt: "仔細觀察這張田野影像，猜猜牠是誰？",
+        hint: `提示：${cat ? cat.label : ""} · ${maskedHook}`,
         correctId: sp.id,
         options
       };
@@ -330,10 +327,10 @@ window.EcologyApp.boot("quiz", (store) => {
   }
 
   function getExplorerRank(accuracy) {
-    if (accuracy >= 90) return { icon: "🏆", title: "傳說級自然觀察大師", color: "#C98A2B", msg: "太神啦！你幾乎把所有台灣自然鄰居都記在腦海裡了！" };
-    if (accuracy >= 70) return { icon: "🦊", title: "森林小小探險王", color: "#2D5A3D", msg: "超棒的表現！你已經有一雙非常敏銳的生態觀察眼喔！" };
-    if (accuracy >= 50) return { icon: "🦋", title: "敏銳生態小偵探", color: "#2E86AB", msg: "做得很好！再多翻幾張觀察卡，很快就能晉級探險王啦！" };
-    return { icon: "🌱", title: "快樂自然新手村", color: "#D97236", msg: "很棒的暖身！每次答錯都是認識新生物的開始，再挑戰一次吧！" };
+    if (accuracy >= 90) return { code: "RANK S · MASTER", title: "傳說級自然觀察大師", msg: "太神了！你幾乎把所有台灣自然鄰居都記在腦海裡了！" };
+    if (accuracy >= 70) return { code: "RANK A · RANGER", title: "森林小小探險王", msg: "超棒的表現！你已經擁有一雙非常敏銳的生態觀察眼。" };
+    if (accuracy >= 50) return { code: "RANK B · SCOUT", title: "敏銳生態小偵探", msg: "做得很好！再多翻幾張規格檔案，很快就能晉級探險王。" };
+    return { code: "RANK C · ROOKIE", title: "自然探險新手村", msg: "很好的暖身！每次答錯都是認識新生物的開始，再挑戰一次吧！" };
   }
 
   // ---------- Render Lobby ----------
@@ -341,17 +338,16 @@ window.EcologyApp.boot("quiz", (store) => {
     const mainBtn = document.getElementById("quiz-sound-toggle");
     const miniBtn = document.getElementById("quiz-sound-toggle-stage");
     if (mainBtn) {
-      mainBtn.textContent = state.soundEnabled ? "🔊 音效開" : "🔇 靜音";
+      mainBtn.textContent = state.soundEnabled ? "音效：開" : "音效：關";
       mainBtn.setAttribute("aria-pressed", String(state.soundEnabled));
     }
     if (miniBtn) {
-      miniBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+      miniBtn.textContent = state.soundEnabled ? "音效開" : "靜音";
       miniBtn.setAttribute("aria-pressed", String(state.soundEnabled));
     }
   }
 
   function renderLobby() {
-    // 1. Mode Cards
     document.getElementById("quiz-mode-grid").innerHTML = MODES.map((m) => {
       const active = state.mode === m.id;
       return `
@@ -363,7 +359,7 @@ window.EcologyApp.boot("quiz", (store) => {
           aria-checked="${active}"
         >
           <div class="qm-top">
-            <span class="qm-icon">${m.icon}</span>
+            <span class="qm-num">${m.num}</span>
             <span class="qm-badge">${esc(m.badge)}</span>
           </div>
           <h2 class="qm-title">${esc(m.title)}</h2>
@@ -372,58 +368,53 @@ window.EcologyApp.boot("quiz", (store) => {
         </button>`;
     }).join("");
 
-    // 2. Lesson scope select
     const scopeEl = document.getElementById("quiz-lesson-scope");
     scopeEl.innerHTML =
-      `<option value="all" ${state.lessonScope === "all" ? "selected" : ""}>🌟 全部生態課堂（共 ${store.species.length} 種生物）</option>` +
+      `<option value="all" ${state.lessonScope === "all" ? "selected" : ""}>全部生態課堂（共 ${store.species.length} 種生物）</option>` +
       store.lessons
         .map((l) => {
           const loc = store.locationMap[l.locationId];
           const shortLoc = loc ? loc.name.split("（")[0] : l.title;
           return `<option value="${esc(l.id)}" ${state.lessonScope === l.id ? "selected" : ""}>
-            第 ${String(l.number).padStart(2, "0")} 堂｜${esc(shortLoc)}（${l.speciesCount} 種）
+            NO.${String(l.number).padStart(2, "0")} · ${esc(shortLoc)}（${l.speciesCount} 種）
           </option>`;
         })
         .join("");
 
-    // 3. Topic pills
     document.getElementById("quiz-topic-pills").innerHTML = TOPICS.map((t) => {
       const active = state.topic === t.id;
       return `
         <button type="button" class="quiz-opt-pill ${active ? "active" : ""}" data-quiz-topic="${esc(t.id)}">
-          ${t.icon} ${esc(t.label)}
+          ${esc(t.label)}
         </button>`;
     }).join("");
 
-    // 4. Question count pills
     document.querySelectorAll("[data-q-count]").forEach((btn) => {
       btn.classList.toggle("active", Number(btn.dataset.qCount) === state.targetCount);
     });
 
-    // 5. Pool status & Start button
     const pool = getFilteredPool();
     const infoEl = document.getElementById("quiz-pool-info");
     const startBtn = document.getElementById("btn-start-quiz");
     if (pool.length === 0) {
-      infoEl.innerHTML = `<span class="pool-warn">⚠️ 這個組合目前沒有生物題目，請換一個課堂或主題喔！</span>`;
+      infoEl.innerHTML = `<span class="pool-warn">此篩選組合目前沒有題目，請切換課堂或生物主題。</span>`;
       startBtn.disabled = true;
     } else {
       const actualCount = Math.min(state.targetCount, pool.length);
-      infoEl.innerHTML = `✨ 目前題庫共有 <strong>${pool.length}</strong> 種生物，本局將隨機抽出 <strong>${actualCount}</strong> 題！`;
+      infoEl.innerHTML = `目前題庫共有 <strong>${pool.length}</strong> 種生物，本局將隨機抽出 <strong>${actualCount}</strong> 題。`;
       startBtn.disabled = false;
     }
 
-    // 6. Personal best strip
     const rec = loadRecords();
     const recEl = document.getElementById("quiz-record-strip");
     if (rec.gamesPlayed) {
       recEl.classList.remove("hidden");
       recEl.innerHTML = `
-        <span class="qr-label">🏅 我的探險戰績</span>
+        <span class="qr-label">PERSONAL BEST · 探險戰績</span>
         <div class="qr-stats">
-          <span>🎮 已挑戰 <strong>${rec.gamesPlayed}</strong> 局</span>
-          <span>🎯 最高正確率 <strong>${rec.bestAccuracy}%</strong></span>
-          <span>🔥 最高連對 <strong>${rec.bestStreak}</strong> 題</span>
+          <span>已挑戰 <strong>${rec.gamesPlayed}</strong> 局</span>
+          <span>最高正確率 <strong>${rec.bestAccuracy}%</strong></span>
+          <span>最高連對 <strong>${rec.bestStreak}</strong> 題</span>
         </div>`;
     } else {
       recEl.classList.add("hidden");
@@ -467,12 +458,12 @@ window.EcologyApp.boot("quiz", (store) => {
     const num = state.currentIndex + 1;
     const pct = Math.round(((state.currentIndex + (state.answered ? 1 : 0)) / total) * 100);
 
-    document.getElementById("hud-progress").textContent = `第 ${num} / ${total} 題`;
-    document.getElementById("hud-score").textContent = `⭐ ${state.score} 分`;
+    document.getElementById("hud-progress").textContent = `${String(num).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    document.getElementById("hud-score").textContent = `${state.score} PTS`;
     const streakEl = document.getElementById("hud-streak");
     if (state.streak >= 2) {
       streakEl.classList.remove("hidden");
-      streakEl.textContent = `🔥 連對 ${state.streak} 題！`;
+      streakEl.textContent = `STREAK ×${state.streak}`;
     } else {
       streakEl.classList.add("hidden");
     }
@@ -486,19 +477,19 @@ window.EcologyApp.boot("quiz", (store) => {
       visualHtml = `
         <div class="quiz-clue-stage ${state.answered ? "revealed" : ""}">
           <div class="quiz-clue-box">
-            <span class="quiz-clue-kicker">🕵️ 自然線索卡</span>
+            <span class="quiz-clue-kicker">FIELD CLUE · 自然線索</span>
             <p class="quiz-clue-main">「${esc(q.cluePrimary)}」</p>
-            ${q.clueSecondary ? `<p class="quiz-clue-sub">💡 ${esc(q.clueSecondary)}</p>` : ""}
+            ${q.clueSecondary ? `<p class="quiz-clue-sub">${esc(q.clueSecondary)}</p>` : ""}
           </div>
           ${
             state.answered && q.photo
               ? `<div class="quiz-reveal-photo">
                   <img src="${esc(q.photo.thumb)}" alt="${esc(q.species.name)}" />
-                  <span class="quiz-reveal-tag">✨ 真面目揭曉！</span>
+                  <span class="quiz-reveal-tag">答案揭曉</span>
                 </div>`
               : `<div class="quiz-mystery-box" aria-hidden="true">
                   <span class="quiz-mystery-q">?</span>
-                  <span class="quiz-mystery-text">答題後揭曉真實照片</span>
+                  <span class="quiz-mystery-text">作答後揭曉真實影像</span>
                 </div>`
           }
         </div>`;
@@ -510,7 +501,7 @@ window.EcologyApp.boot("quiz", (store) => {
             ${
               q.mode === "origin"
                 ? `<div class="quiz-polaroid-name">${esc(shortName(q.species.name))}</div>`
-                : `<div class="quiz-polaroid-name quiz-polaroid-mystery">${state.answered ? `✨ ${esc(shortName(q.species.name))}` : "❓ 我是誰呢？"}</div>`
+                : `<div class="quiz-polaroid-name quiz-polaroid-mystery">${state.answered ? esc(shortName(q.species.name)) : "IDENTIFY SPECIMEN"}</div>`
             }
           </div>
         </div>`;
@@ -523,10 +514,10 @@ window.EcologyApp.boot("quiz", (store) => {
 
     document.getElementById("quiz-question-card").innerHTML = `
       <div class="quiz-q-header">
-        <span class="quiz-q-mode-pill">${modeMeta ? `${modeMeta.icon} ${esc(modeMeta.title)}` : ""}</span>
+        <span class="quiz-q-mode-pill">${modeMeta ? `${modeMeta.num} / ${esc(modeMeta.title)}` : ""}</span>
         ${
           !state.answered && !state.hintShown
-            ? `<button type="button" class="quiz-hint-btn" id="btn-show-hint">💡 偷看小提示</button>`
+            ? `<button type="button" class="quiz-hint-btn" id="btn-show-hint">偷看小提示</button>`
             : ""
         }
       </div>
@@ -537,7 +528,7 @@ window.EcologyApp.boot("quiz", (store) => {
 
       ${
         state.hintShown && !state.answered
-          ? `<div class="quiz-hint-box">💡 ${esc(q.hint)}</div>`
+          ? `<div class="quiz-hint-box">${esc(q.hint)}</div>`
           : ""
       }
 
@@ -566,7 +557,7 @@ window.EcologyApp.boot("quiz", (store) => {
               >
                 <span class="qc-letter">${letters[idx]}</span>
                 <span class="qc-text">
-                  <strong class="qc-label">${opt.icon} ${esc(opt.label)}</strong>
+                  <strong class="qc-label">${esc(opt.label)}</strong>
                   ${opt.sub ? `<span class="qc-sub">${esc(opt.sub)}</span>` : ""}
                 </span>
                 ${statusIcon ? `<span class="qc-status">${statusIcon}</span>` : ""}
@@ -585,21 +576,21 @@ window.EcologyApp.boot("quiz", (store) => {
                       ? esc(lastAnswer.message)
                       : `${esc(lastAnswer.message)} 正解是「${esc(
                           q.mode === "origin" ? origin.label : shortName(sp.name)
-                        )}」！`
+                        )}」`
                   }
                 </strong>
                 <div class="qfb-badges">
-                  ${cat ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${cat.icon} ${esc(cat.label)}</span>` : ""}
+                  ${cat ? `<span class="cat-badge" style="background:${cat.softBg}; color:${cat.color};">${esc(cat.label)}</span>` : ""}
                   ${origin ? `<span class="origin-badge ${origin.className}">${esc(origin.label)}</span>` : ""}
                 </div>
               </div>
-              <p class="qfb-fact"><strong>💡 你知道嗎？</strong> ${esc(sp.funFact || sp.shortHook)}</p>
+              <p class="qfb-fact"><strong>你知道嗎？</strong> ${esc(sp.funFact || sp.shortHook)}</p>
               <div class="qfb-actions">
                 <button type="button" class="btn btn-secondary" data-open-species="${esc(sp.id)}">
-                  📖 翻開完整觀察卡
+                  檢視完整規格檔案
                 </button>
-                <button type="button" class="btn btn-primary" id="btn-next-question">
-                  ${num < total ? "下一題 →" : "🏆 看探險成績單 →"}
+                <button type="button" class="btn btn-signal" id="btn-next-question">
+                  ${num < total ? "下一題 →" : "檢視探險成績單 →"}
                 </button>
               </div>
             </div>`
@@ -659,9 +650,9 @@ window.EcologyApp.boot("quiz", (store) => {
 
     document.getElementById("quiz-result").innerHTML = `
       <div class="journal-card quiz-cert-card">
-        <div class="cert-ribbon">NATURE EXPLORER CERTIFICATE</div>
-        <div class="cert-rank-icon">${rank.icon}</div>
-        <h2 class="cert-rank-title" style="color:${rank.color};">${esc(rank.title)}</h2>
+        <div class="cert-ribbon">FIELD EXPLORER CREDENTIAL</div>
+        <div class="cert-rank-code">${esc(rank.code)}</div>
+        <h2 class="cert-rank-title">${esc(rank.title)}</h2>
         <p class="cert-rank-msg">${esc(rank.msg)}</p>
 
         <div class="cert-stats-grid">
@@ -674,29 +665,29 @@ window.EcologyApp.boot("quiz", (store) => {
             <span class="cert-stat-label">正確率</span>
           </div>
           <div class="cert-stat-box">
-            <span class="cert-stat-num">⭐ ${state.score}</span>
+            <span class="cert-stat-num">${state.score}</span>
             <span class="cert-stat-label">總得分</span>
           </div>
           <div class="cert-stat-box">
-            <span class="cert-stat-num">🔥 ${state.bestStreak}</span>
+            <span class="cert-stat-num">${state.bestStreak}</span>
             <span class="cert-stat-label">最高連對</span>
           </div>
         </div>
 
         <div class="cert-actions">
-          <button type="button" class="btn btn-orange" id="btn-play-again">
-            🔄 再玩一局（換新題目）
+          <button type="button" class="btn btn-signal" id="btn-play-again">
+            再玩一局（換新題目）
           </button>
-          <button type="button" class="btn btn-secondary" id="btn-back-lobby">
-            🎯 換一種玩法或主題
+          <button type="button" class="btn btn-ghost-light" id="btn-back-lobby">
+            更換玩法或主題
           </button>
         </div>
       </div>
 
       <div class="journal-card quiz-review-panel">
         <div class="panel-header">
-          <h3 class="panel-title">📋 本局遇見的自然鄰居回顧</h3>
-          <span class="panel-hint">點擊任一卡片可翻開深度觀察卡複習！</span>
+          <h3 class="panel-title">本局遇見的自然鄰居回顧</h3>
+          <span class="panel-hint">點擊任一物種即可檢視完整規格檔案</span>
         </div>
         <div class="quiz-review-grid">
           ${state.history
@@ -707,13 +698,13 @@ window.EcologyApp.boot("quiz", (store) => {
               return `
                 <button type="button" class="quiz-review-item ${h.isCorrect ? "rev-ok" : "rev-miss"}" data-open-species="${esc(sp.id)}">
                   <span class="rev-thumb">
-                    ${thumb ? `<img src="${esc(thumb)}" alt="${esc(sp.name)}" loading="lazy" />` : "🌿"}
+                    ${thumb ? `<img src="${esc(thumb)}" alt="${esc(sp.name)}" loading="lazy" />` : ""}
                     <span class="rev-mark">${h.isCorrect ? "✓" : "✕"}</span>
                   </span>
                   <span class="rev-info">
-                    <span class="rev-qno">第 ${i + 1} 題 · ${origin ? esc(origin.short) : ""}</span>
+                    <span class="rev-qno">Q${String(i + 1).padStart(2, "0")} · ${origin ? esc(origin.short) : ""}</span>
                     <strong class="rev-name">${esc(shortName(sp.name))}</strong>
-                    <span class="rev-link">翻開觀察卡 →</span>
+                    <span class="rev-link">檢視檔案 →</span>
                   </span>
                 </button>`;
             })
