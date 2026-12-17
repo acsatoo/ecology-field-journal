@@ -660,6 +660,24 @@ window.EcologyApp.boot("quiz", (store) => {
     return `${m}/${day}`;
   }
 
+  function formatHeroDate(item) {
+    if (item && Number(item.ts) > 0) {
+      const d = new Date(Number(item.ts));
+      if (!Number.isNaN(d.getTime())) {
+        return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+      }
+    }
+    const raw = String(item?.dateStr || "").trim();
+    if (/^\d{1,2}\/\d{1,2}$/.test(raw)) return raw;
+    if (raw) {
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${String(parsed.getMonth() + 1).padStart(2, "0")}/${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+    }
+    return "";
+  }
+
   function previewHeroRank(edition, score, total, bestStreak) {
     const list = getBoardEntries(edition);
     const probe = { score, total, bestStreak, ts: Date.now() + 1 };
@@ -783,7 +801,7 @@ window.EcologyApp.boot("quiz", (store) => {
                   </div>
                   <div class="lb-score-col">
                     <strong class="lb-score">${item.score}<span>PTS</span></strong>
-                    <span class="lb-date">${esc(item.dateStr || "")}</span>
+                    <span class="lb-date">${esc(formatHeroDate(item))}</span>
                   </div>
                 </div>`;
             })

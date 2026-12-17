@@ -70,7 +70,10 @@ function readTopBoards(sheet) {
       bestStreak: Number(row[6]) || 0,
       edition: row[7] === "zhuyin" ? "zhuyin" : "advanced",
       mode: String(row[8] || "photo"),
-      dateStr: String(row[9] || ""),
+      dateStr:
+        row[9] instanceof Date
+          ? Utilities.formatDate(row[9], "Asia/Taipei", "MM/dd")
+          : String(row[9] || ""),
       ts: Number(row[10]) || 0
     };
     if (entry.edition === "zhuyin") zhuyin.push(entry);
