@@ -16,7 +16,7 @@ window.EcologyApp.boot("quiz", (store) => {
 
   const STORAGE_KEY = "ecology_journal_quiz_records_v2";
   const EDITION_KEY = "ecology_journal_quiz_edition_v1";
-  const LEADERBOARD_KEY = "ecology_journal_quiz_leaderboard_v1";
+  const LEADERBOARD_KEY = "ecology_journal_quiz_leaderboard_v2";
   const LAST_PLAYER_KEY = "ecology_journal_quiz_last_player_v1";
   const MAX_HERO_ENTRIES = 10;
 
@@ -42,8 +42,8 @@ window.EcologyApp.boot("quiz", (store) => {
       code: "STANDARD · 進階挑戰",
       badge: "進階版",
       title: "正常進階版（中高年級挑戰）",
-      desc: "不顯示注音且難度全面升級：同類近似生物陷阱選項、局部微距特寫、隱藏名稱與分類提示，每題最高 20 分！",
-      features: ["同科近似生物干擾", "微距特寫與盲測身世", "進階高分獎勵"]
+      desc: "不顯示注音且難度全面升級：同類近似生物陷阱選項、局部微距特寫、隱藏名稱與分類提示（滿分 100 分，偷看提示扣 3 分）。",
+      features: ["同科近似生物干擾", "微距特寫與盲測身世", "0–100 滿分制（提示 -3 分）"]
     }
   ];
 
@@ -118,6 +118,7 @@ window.EcologyApp.boot("quiz", (store) => {
     questions: [],
     currentIndex: 0,
     score: 0,
+    hintPenaltyTotal: 0,
     correctCount: 0,
     streak: 0,
     bestStreak: 0,
@@ -553,7 +554,7 @@ window.EcologyApp.boot("quiz", (store) => {
   // ---------- Top-10 Hall of Fame Leaderboard ----------
   function compareHeroes(a, b) {
     if (b.score !== a.score) return b.score - a.score;
-    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+    if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
     if ((b.bestStreak || 0) !== (a.bestStreak || 0)) return (b.bestStreak || 0) - (a.bestStreak || 0);
     return (a.ts || 0) - (b.ts || 0);
   }
@@ -604,9 +605,9 @@ window.EcologyApp.boot("quiz", (store) => {
     return `${m}/${day}`;
   }
 
-  function previewHeroRank(edition, score, accuracy, bestStreak) {
+  function previewHeroRank(edition, score, total, bestStreak) {
     const list = getBoardEntries(edition);
-    const probe = { score, accuracy, bestStreak, ts: Date.now() + 1 };
+    const probe = { score, total, bestStreak, ts: Date.now() + 1 };
     const merged = [...list, probe].sort(compareHeroes);
     const idx = merged.indexOf(probe);
     if (idx < MAX_HERO_ENTRIES) {
@@ -907,6 +908,7 @@ window.EcologyApp.boot("quiz", (store) => {
     state.questions = qs;
     state.currentIndex = 0;
     state.score = 0;
+    state.hintPenaltyTotal = 0;
     state.correctCount = 0;
     state.streak = 0;
     state.bestStreak = 0;
@@ -1163,14 +1165,13 @@ window.EcologyApp.boot("quiz", (store) => {
       state.correctCount += 1;
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
-      if (q.hard) {
-        const basePts = 15 - (state.hintShown ? 3 : 0);
-        const streakBonus = state.streak >= 3 ? 5 : 0;
-        state.score += Math.max(5, basePts) + streakBonus;
-      } else {
-        const streakBonus = state.streak >= 3 ? 2 : 0;
-        state.score += 10 + streakBonus;
+      const total = state.questions.length || 1;
+      if (q.hard && state.hintShown) {
+        const maxPerQPenalty = Math.max(0, Math.floor(100 / total) - 1);
+        state.hintPenaltyTotal += Math.min(3, maxPerQPenalty);
       }
+      const rawScore = Math.round((state.correctCount / total) * 100);
+      state.score = Math.max(0, Math.min(100, rawScore - state.hintPenaltyTotal));
       playCorrectSound();
     } else {
       state.streak = 0;
@@ -1223,7 +1224,7 @@ window.EcologyApp.boot("quiz", (store) => {
       ? "FIELD EXPLORER CREDENTIAL · 注音輕鬆版"
       : "FIELD EXPLORER CREDENTIAL · 進階挑戰版";
     const edShort = isZhuyin() ? "注音輕鬆版" : "正常進階版";
-    const preview = previewHeroRank(state.edition, state.score, accuracy, state.bestStreak);
+    const preview = previewHeroRank(state.edition, state.score, total, state.bestStreak);
     const savedName = loadLastPlayerName();
 
     let submitSectionHtml = "";
