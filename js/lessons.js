@@ -209,7 +209,7 @@ window.EcologyApp.boot("lessons", (store) => {
           </div>
           <div class="dspec-item">
             <span class="dspec-label">CAPTURED FRAMES · 收錄影像</span>
-            <span class="dspec-val">${lesson.photoCount} 張無臉部自然照</span>
+            <span class="dspec-val">${lesson.photoCount} 張自然觀察照</span>
           </div>
           <div class="dspec-item">
             <span class="dspec-label">RECORDED SPECIES · 發現物種</span>
