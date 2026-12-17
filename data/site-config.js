@@ -8,7 +8,10 @@
  */
 
 window.ECOLOGY_CONFIG = {
-  assetVersion: "20261217-v2lb2",
+  assetVersion: "20261217-v2lb3",
+
+  // 全班共享雲端英雄榜 API（Google Apps Script Web App URL；留空則使用本機瀏覽器紀錄）
+  leaderboardApiUrl: "",
 
   site: {
     title: "小小自然探險手帳",

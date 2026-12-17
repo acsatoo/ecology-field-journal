@@ -551,7 +551,17 @@ window.EcologyApp.boot("quiz", (store) => {
     } catch (_) {}
   }
 
-  // ---------- Top-10 Hall of Fame Leaderboard ----------
+  // ---------- Top-10 Hall of Fame Leaderboard (Cloud Google Sheets + Local Fallback) ----------
+  const LEADERBOARD_API_URL = (window.ECOLOGY_CONFIG && window.ECOLOGY_CONFIG.leaderboardApiUrl || "").trim();
+  const isCloudLeaderboard = Boolean(LEADERBOARD_API_URL);
+
+  const cloudState = {
+    loading: false,
+    submitting: false,
+    synced: false,
+    error: ""
+  };
+
   function compareHeroes(a, b) {
     if (b.score !== a.score) return b.score - a.score;
     if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
@@ -575,6 +585,51 @@ window.EcologyApp.boot("quiz", (store) => {
     try {
       localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board));
     } catch (_) {}
+  }
+
+  function refreshVisibleLeaderboards() {
+    const lobbyBoard = document.getElementById("quiz-lobby-leaderboard");
+    if (lobbyBoard && !document.getElementById("quiz-lobby").classList.contains("hidden")) {
+      lobbyBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, null);
+    }
+    const resBoard = document.getElementById("quiz-result-leaderboard");
+    if (resBoard && !document.getElementById("quiz-result").classList.contains("hidden")) {
+      resBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, state.submittedEntryId);
+    }
+  }
+
+  async function fetchCloudLeaderboard() {
+    if (!isCloudLeaderboard || cloudState.loading) return;
+    cloudState.loading = true;
+    cloudState.error = "";
+    refreshVisibleLeaderboards();
+    try {
+      const sep = LEADERBOARD_API_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${LEADERBOARD_API_URL}${sep}_t=${Date.now()}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok) {
+        saveLeaderboard({
+          zhuyin: Array.isArray(data.zhuyin) ? data.zhuyin : [],
+          advanced: Array.isArray(data.advanced) ? data.advanced : []
+        });
+        cloudState.synced = true;
+      } else {
+        cloudState.error = "雲端讀取失敗，暫時顯示快取紀錄。";
+      }
+    } catch (_) {
+      cloudState.error = "暫時無法連線至雲端英雄榜，已顯示最近一次紀錄。";
+    } finally {
+      cloudState.loading = false;
+      if (!document.getElementById("quiz-result").classList.contains("hidden") && !state.scoreSubmitted) {
+        renderResultContent();
+      } else {
+        refreshVisibleLeaderboards();
+      }
+    }
   }
 
   function loadLastPlayerName() {
@@ -616,8 +671,8 @@ window.EcologyApp.boot("quiz", (store) => {
     return { qualifies: false, rank: null, minScore: list[MAX_HERO_ENTRIES - 1].score };
   }
 
-  function submitHeroScore(rawName) {
-    if (state.scoreSubmitted) return;
+  async function submitHeroScore(rawName) {
+    if (state.scoreSubmitted || cloudState.submitting) return;
     const cleanName = String(rawName || "").trim().slice(0, 12) || "小小探險家";
     const total = state.questions.length;
     const accuracy = total ? Math.round((state.correctCount / total) * 100) : 0;
@@ -636,6 +691,43 @@ window.EcologyApp.boot("quiz", (store) => {
     };
 
     saveLastPlayerName(cleanName);
+
+    if (isCloudLeaderboard) {
+      cloudState.submitting = true;
+      cloudState.error = "";
+      renderResultContent();
+      try {
+        const res = await fetch(LEADERBOARD_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.error || "Submit failed");
+
+        saveLeaderboard({
+          zhuyin: Array.isArray(data.zhuyin) ? data.zhuyin : [],
+          advanced: Array.isArray(data.advanced) ? data.advanced : []
+        });
+        cloudState.synced = true;
+
+        const madeBoard = Boolean(data.madeBoard);
+        state.scoreSubmitted = true;
+        state.submittedName = cleanName;
+        state.submittedEntryId = madeBoard ? entry.id : null;
+        state.submittedMadeBoard = madeBoard;
+        state.submittedRank = madeBoard ? data.rank : null;
+        state.boardTab = state.edition;
+        if (madeBoard) playCorrectSound();
+      } catch (_) {
+        cloudState.error = "上傳雲端失敗，請確認網路後再按一次「登錄分數到英雄榜」。";
+      } finally {
+        cloudState.submitting = false;
+        renderResultContent();
+      }
+      return;
+    }
 
     const board = loadLeaderboard();
     const bucket = [...(board[state.edition] || []), entry].sort(compareHeroes).slice(0, MAX_HERO_ENTRIES);
@@ -702,10 +794,29 @@ window.EcologyApp.boot("quiz", (store) => {
           <p>這個分類還沒有英雄留名！完成一局挑戰，搶下第一位冠軍寶座吧。</p>
         </div>`;
 
+    const statusPill = isCloudLeaderboard
+      ? `<span class="lb-live-badge ${cloudState.loading ? "is-loading" : ""}">${
+          cloudState.loading ? "同步中…" : "CLOUD LIVE · 全班共享"
+        }</span>`
+      : "";
+
+    const actionRight = isCloudLeaderboard
+      ? `<button type="button" class="lb-refresh-btn" id="btn-refresh-leaderboard" ${cloudState.loading ? "disabled" : ""}>重新整理</button>`
+      : totalSaved > 0
+        ? `<button type="button" class="lb-clear-btn" id="btn-clear-leaderboard" title="清除這台裝置上的英雄榜紀錄">清空紀錄</button>`
+        : "";
+
+    const footnoteText = isCloudLeaderboard
+      ? cloudState.error || "全班跨裝置即時雲端英雄榜（連結 Google 試算表），任何手機、平板或電腦的挑戰紀錄皆會同步排名。"
+      : "目前為本機瀏覽器紀錄模式；連結 Google 試算表後即可開啟全班跨裝置共享英雄榜。";
+
     return `
       <div class="lb-header">
         <div>
-          <div class="lb-kicker">HALL OF FAME · TOP 10</div>
+          <div class="lb-kicker-row">
+            <span class="lb-kicker">HALL OF FAME · TOP 10</span>
+            ${statusPill}
+          </div>
           <h3 class="lb-title">自然探險英雄榜（前 10 名）</h3>
         </div>
         <div class="lb-controls">
@@ -719,15 +830,11 @@ window.EcologyApp.boot("quiz", (store) => {
               )
               .join("")}
           </div>
-          ${
-            totalSaved > 0
-              ? `<button type="button" class="lb-clear-btn" id="btn-clear-leaderboard" title="清除這台裝置上的英雄榜紀錄">清空紀錄</button>`
-              : ""
-          }
+          ${actionRight}
         </div>
       </div>
       ${rowsHtml}
-      <div class="lb-footnote">紀錄儲存在本機瀏覽器中，同一台電腦或平板上的家人與同學可輪流挑戰搶攻前 10 名。</div>
+      <div class="lb-footnote">${esc(footnoteText)}</div>
     `;
   }
 
@@ -1208,6 +1315,7 @@ window.EcologyApp.boot("quiz", (store) => {
 
     showStage("result");
     renderResultContent();
+    if (isCloudLeaderboard) fetchCloudLeaderboard();
 
     const nameInput = document.getElementById("hero-name-input");
     if (nameInput && !nameInput.value) {
@@ -1252,10 +1360,11 @@ window.EcologyApp.boot("quiz", (store) => {
                     autocomplete="nickname"
                     required
                   />
-                  <button type="submit" class="btn btn-signal qsb-submit-btn">
-                    登錄分數到英雄榜 →
+                  <button type="submit" class="btn btn-signal qsb-submit-btn" ${cloudState.submitting ? "disabled" : ""}>
+                    ${cloudState.submitting ? "上傳成績中…" : "登錄分數到英雄榜 →"}
                   </button>
-                </form>`
+                </form>
+                ${cloudState.error ? `<div class="qsb-err-note">${esc(cloudState.error)}</div>` : ""}`
               : `<div class="qsb-miss-note">本局得分 ${state.score} 分未超過目前第 10 名（${preview.minScore} 分），按下上方「再玩一局」繼續衝刺！</div>`
           }
         </div>`;
@@ -1381,6 +1490,11 @@ window.EcologyApp.boot("quiz", (store) => {
       return;
     }
 
+    if (e.target.closest("#btn-refresh-leaderboard")) {
+      fetchCloudLeaderboard();
+      return;
+    }
+
     if (e.target.closest("#btn-clear-leaderboard")) {
       if (window.confirm("確定要清空這台裝置上的所有英雄榜紀錄嗎？")) {
         saveLeaderboard({ zhuyin: [], advanced: [] });
@@ -1488,4 +1602,5 @@ window.EcologyApp.boot("quiz", (store) => {
   });
 
   renderLobby();
+  if (isCloudLeaderboard) fetchCloudLeaderboard();
 });
