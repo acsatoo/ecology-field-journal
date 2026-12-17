@@ -4099,6 +4099,7 @@ button {
   max-width: 820px;
   margin: 22px auto 24px;
   padding: 24px 28px;
+  overflow: hidden;
 }
 
 #quiz-lobby .quiz-leaderboard-panel {
@@ -4197,6 +4198,7 @@ button {
 
 .lb-tabs {
   display: inline-flex;
+  max-width: 100%;
   border: 1px solid var(--line-light-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -4211,6 +4213,7 @@ button {
   background: transparent;
   color: var(--ink-secondary);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.14s ease;
 }
 
@@ -4246,6 +4249,7 @@ button {
 
 .lb-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -4253,6 +4257,8 @@ button {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
   padding: 12px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-light);
@@ -4325,7 +4331,8 @@ button {
 .lb-name-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .lb-name {
@@ -4593,8 +4600,89 @@ button {
   .dossier-top,
   .dossier-body,
   .modal-inner-content,
-  .quiz-question-card {
-    padding: 20px 18px;
+  .quiz-question-card,
+  .quiz-cert-card,
+  .quiz-review-panel {
+    padding: 20px 16px;
+  }
+
+  .quiz-submit-box,
+  .quiz-leaderboard-panel {
+    padding: 18px 14px;
+  }
+
+  .qsb-form {
+    flex-direction: column;
+  }
+
+  .qsb-input {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .qsb-submit-btn {
+    width: 100%;
+  }
+
+  .lb-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .lb-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .lb-tabs {
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .lb-tab-btn {
+    flex: 1 1 0;
+    padding: 7px 6px;
+    font-size: 0.74rem;
+    text-align: center;
+  }
+
+  .lb-row {
+    gap: 10px;
+    padding: 10px 11px;
+    align-items: flex-start;
+  }
+
+  .lb-rank {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+
+  .lb-name {
+    font-size: 0.92rem;
+  }
+
+  .lb-meta {
+    gap: 4px 6px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
+  .lb-score {
+    font-size: 1.02rem;
+  }
+
+  .lb-score span {
+    font-size: 0.6rem;
+  }
+
+  .lb-date {
+    font-size: 0.66rem;
   }
 
   .lesson-detail-topbar {

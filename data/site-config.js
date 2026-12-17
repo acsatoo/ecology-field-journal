@@ -8,7 +8,7 @@
  */
 
 window.ECOLOGY_CONFIG = {
-  assetVersion: "20261217-v2cloud",
+  assetVersion: "20261217-v2cloud2",
 
   // 全班共享雲端英雄榜 API（Google Apps Script Web App URL；留空則使用本機瀏覽器紀錄）
   leaderboardApiUrl: "https://script.google.com/macros/s/AKfycbzjuhwiyp49wgCxkYg0vjWE5Gx3oRItM93lkTsyv1URcZIQWVdN6-yX_c_tW2MEBagVkA/exec",
