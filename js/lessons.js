@@ -189,15 +189,6 @@ window.EcologyApp.boot("lessons", (store) => {
                 : ""
             }
           </div>
-          <div class="lesson-top-actions">
-            ${
-              lesson.pcloudAlbumUrl
-                ? `<a href="${esc(lesson.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-signal" style="padding:8px 16px; font-size:0.82rem;">
-                    pCloud 原圖相簿 ↗
-                  </a>`
-                : ""
-            }
-          </div>
         </div>
 
         <h1 class="lesson-title">${esc(lesson.title)}</h1>

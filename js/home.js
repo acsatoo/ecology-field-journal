@@ -347,13 +347,6 @@ window.EcologyApp.boot("home", (store) => {
             <a href="lessons.html?id=${encodeURIComponent(latest.id)}" class="btn btn-signal">
               瀏覽全部 ${latest.photoCount} 張影像 →
             </a>
-            ${
-              latest.pcloudAlbumUrl
-                ? `<a href="${esc(latest.pcloudAlbumUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-light">
-                    pCloud 原圖相簿
-                  </a>`
-                : ""
-            }
           </div>
         </div>
 

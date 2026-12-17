@@ -25,7 +25,6 @@
     folderName: "【2026.11】桃園孔廟生態課",
     title: "虎頭山麓微距大探險：睫毛蝸牛、馬兜鈴與毛毛蟲派對",
     locationId: "taoyuan-confucius-temple",
-    pcloudAlbumUrl: `https://u.pcloud.link/publink/show?code=${PCLOUD_CODE}`,
     summary:
       "11 月中旬帶點微涼露水的上午，我們沿著桃園孔廟旁的虎頭山林蔭步道展開尋寶！濕潤的環境讓森林裡的小生物大舉現身：不僅親眼見證「紅紋鳳蝶幼蟲」與它的專屬食草「異葉馬兜鈴」開出奇特菸斗花，還摸到了長著一圈可愛「長睫毛」的台灣盾蝸牛、停在草帽上驚豔全場的花蚰蜒，以及多達 6 種蜘蛛與各式奇幻毛毛蟲，短短一個上午就收集了驚人的 26 種生物！",
     highlights: [

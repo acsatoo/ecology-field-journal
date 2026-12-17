@@ -28,7 +28,6 @@
     folderName: "【2026.12】寶山小西湖生態課",
     title: "冬日埤塘尋寶記：遇見台灣特有種與外來客",
     locationId: "baoshan-little-west-lake",
-    pcloudAlbumUrl: `https://u.pcloud.link/publink/show?code=${PCLOUD_CODE}`,
     summary:
       "12 月中旬的冬陽灑在寶山小西湖湖面，原本以為冬天昆蟲會躲起來，沒想到短短一堂課我們就收集了整整 20 種自然鄰居！從一開場就讓人驚呼連連的「龍眼雞」展翅秀，到水溝裡成群結隊的台灣特有種「盤古蟾蜍小蝌蚪」，還有把身體貼平在樹皮上幾乎隱形的「亞洲長疣蛛」與「卓氏裂腹蛛」，處處都是大自然的巧思。",
     highlights: [

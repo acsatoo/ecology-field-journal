@@ -25,7 +25,6 @@
     title: "春日九芎湖尋寶記：遇見金盾龜金花蟲、台灣愛玉與山桂花珍珠",
     locationId: "zhaomen-mountain",
     coverSpeciesId: "maesa-perlaria",
-    pcloudAlbumUrl: `https://u.pcloud.link/publink/show?code=${PCLOUD_CODE}`,
     summary:
       "3 月中旬春暖花開的週末，我們來到新竹新埔照門山與九芎湖步道！春天剛醒來的山林簡直像一座驚喜百寶箱：我們在手臂上遇見閃耀純金光芒的「金盾龜金花蟲」、近距離觀察大蚊退化成小白點的「平衡球」、尋找結滿五瓣小乾燥花蒴果的「九芎」和台灣特有變種「愛玉子」，還品嚐了吃起來像水梨般脆甜的「山桂花」白珍珠果實，並記錄了鳳斑蛾幼蟲、乳頭棘蛛、台灣盾蝸牛與正在交配的蝗蟲，收穫超豐富！",
     highlights: [
