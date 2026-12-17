@@ -8,7 +8,7 @@
  */
 
 window.ECOLOGY_CONFIG = {
-  assetVersion: "20261217-sec2",
+  assetVersion: "20261217-magang",
 
   // 全班共享雲端英雄榜 API（Google Apps Script Web App URL；留空則使用本機瀏覽器紀錄）
   leaderboardApiUrl: "https://script.google.com/macros/s/AKfycbzjuhwiyp49wgCxkYg0vjWE5Gx3oRItM93lkTsyv1URcZIQWVdN6-yX_c_tW2MEBagVkA/exec",
@@ -25,6 +25,7 @@ window.ECOLOGY_CONFIG = {
   lessonFiles: [
     "data/lessons/2024-12-daxi.js",
     "data/lessons/2026-03-zhaomen.js",
+    "data/lessons/2026-05-magang.js",
     "data/lessons/2026-07-pinglin.js",
     "data/lessons/2026-09-yzu.js",
     "data/lessons/2026-10-hexing.js",
@@ -169,6 +170,20 @@ window.ECOLOGY_CONFIG = {
       description:
         "位於新竹新埔東北郊的客家庄「九芎湖」休閒農業區，因早年滿山遍野的九芎樹與錯落農塘（湖窩）而得名。串聯九福、觀南與霽月三條平緩環狀步道，沿途可見閃耀純金光芒的金盾龜金花蟲、台灣特有變種愛玉子、九芎五瓣蒴果、山桂花白珍珠果實與豐富昆蟲生態，非常適合親子健行。",
       tips: "步道沿線農園與草叢生態豐富，請遵守「不隨意摘採野外不認識的果實」原則；觀察椿象卵塊與小型蜘蛛時輕柔愛護，讓牠們留在原地繼續成長喔！"
+    },
+    {
+      id: "magang-intertidal",
+      name: "馬崗潮間帶（東北角）",
+      alias: "台灣極東漁村・馬崗海蝕平台",
+      region: "新北市貢寮區",
+      address: "新北市貢寮區福連里馬崗街（馬崗漁港・三貂角燈塔下方海岸）",
+      lat: 25.0155,
+      lng: 122.0012,
+      elevation: "海拔 0 公尺（東北角海岸海蝕平台）",
+      habitats: ["海蝕平台潮池", "礁岩潮間帶", "春末綠藻地毯"],
+      description:
+        "座落於台灣本島最東端的三貂角山腳下，擁有全台規模最壯觀的平坦海蝕平台。受溫暖黑潮支流滋養，退潮後滿布清澈潮池與礁岩縫隙，春天時更鋪滿翠綠石蓴與海葡萄，藏著藍指海星、黑海參、螺貝與寄居蟹，是最迷人的天然海洋教室。",
+      tips: "海蝕平台長滿青苔與石蓴非常濕滑，務必穿著防滑鞋並戴手套保護雙手；觀察海星、海參等海洋生物時請遵守「不離水、不帶走」，並隨時留意漲潮時間與海象安全！"
     }
   ]
 };
