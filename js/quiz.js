@@ -16,6 +16,15 @@ window.EcologyApp.boot("quiz", (store) => {
 
   const STORAGE_KEY = "ecology_journal_quiz_records_v2";
   const EDITION_KEY = "ecology_journal_quiz_edition_v1";
+  const LEADERBOARD_KEY = "ecology_journal_quiz_leaderboard_v1";
+  const LAST_PLAYER_KEY = "ecology_journal_quiz_last_player_v1";
+  const MAX_HERO_ENTRIES = 10;
+
+  const MODE_SHORT_LABELS = {
+    photo: "看圖猜謎",
+    clue: "線索推理",
+    origin: "特有種考驗"
+  };
 
   const SPEAKER_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
 
@@ -114,7 +123,15 @@ window.EcologyApp.boot("quiz", (store) => {
     bestStreak: 0,
     answered: false,
     hintShown: false,
-    history: []
+    history: [],
+
+    // Hall of Fame (Top 10)
+    boardTab: "all", // "all" | "zhuyin" | "advanced"
+    scoreSubmitted: false,
+    submittedEntryId: null,
+    submittedRank: null,
+    submittedMadeBoard: false,
+    submittedName: ""
   };
 
   function isZhuyin() {
@@ -533,6 +550,186 @@ window.EcologyApp.boot("quiz", (store) => {
     } catch (_) {}
   }
 
+  // ---------- Top-10 Hall of Fame Leaderboard ----------
+  function compareHeroes(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+    if ((b.bestStreak || 0) !== (a.bestStreak || 0)) return (b.bestStreak || 0) - (a.bestStreak || 0);
+    return (a.ts || 0) - (b.ts || 0);
+  }
+
+  function loadLeaderboard() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "{}");
+      return {
+        zhuyin: Array.isArray(parsed.zhuyin) ? parsed.zhuyin : [],
+        advanced: Array.isArray(parsed.advanced) ? parsed.advanced : []
+      };
+    } catch (_) {
+      return { zhuyin: [], advanced: [] };
+    }
+  }
+
+  function saveLeaderboard(board) {
+    try {
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board));
+    } catch (_) {}
+  }
+
+  function loadLastPlayerName() {
+    try {
+      return localStorage.getItem(LAST_PLAYER_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function saveLastPlayerName(name) {
+    try {
+      localStorage.setItem(LAST_PLAYER_KEY, name);
+    } catch (_) {}
+  }
+
+  function getBoardEntries(tab = "all") {
+    const board = loadLeaderboard();
+    if (tab === "zhuyin") return [...board.zhuyin].sort(compareHeroes).slice(0, MAX_HERO_ENTRIES);
+    if (tab === "advanced") return [...board.advanced].sort(compareHeroes).slice(0, MAX_HERO_ENTRIES);
+    return [...board.zhuyin, ...board.advanced].sort(compareHeroes).slice(0, MAX_HERO_ENTRIES);
+  }
+
+  function formatTodayShort() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${m}/${day}`;
+  }
+
+  function previewHeroRank(edition, score, accuracy, bestStreak) {
+    const list = getBoardEntries(edition);
+    const probe = { score, accuracy, bestStreak, ts: Date.now() + 1 };
+    const merged = [...list, probe].sort(compareHeroes);
+    const idx = merged.indexOf(probe);
+    if (idx < MAX_HERO_ENTRIES) {
+      return { qualifies: true, rank: idx + 1, minScore: list.length >= MAX_HERO_ENTRIES ? list[MAX_HERO_ENTRIES - 1].score : 0 };
+    }
+    return { qualifies: false, rank: null, minScore: list[MAX_HERO_ENTRIES - 1].score };
+  }
+
+  function submitHeroScore(rawName) {
+    if (state.scoreSubmitted) return;
+    const cleanName = String(rawName || "").trim().slice(0, 12) || "小小探險家";
+    const total = state.questions.length;
+    const accuracy = total ? Math.round((state.correctCount / total) * 100) : 0;
+    const entry = {
+      id: `hero_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name: cleanName,
+      score: state.score,
+      accuracy,
+      correctCount: state.correctCount,
+      total,
+      bestStreak: state.bestStreak,
+      edition: state.edition,
+      mode: state.mode,
+      dateStr: formatTodayShort(),
+      ts: Date.now()
+    };
+
+    saveLastPlayerName(cleanName);
+
+    const board = loadLeaderboard();
+    const bucket = [...(board[state.edition] || []), entry].sort(compareHeroes).slice(0, MAX_HERO_ENTRIES);
+    board[state.edition] = bucket;
+    saveLeaderboard(board);
+
+    const editionRankIdx = bucket.findIndex((item) => item.id === entry.id);
+    const madeBoard = editionRankIdx >= 0;
+
+    state.scoreSubmitted = true;
+    state.submittedName = cleanName;
+    state.submittedEntryId = madeBoard ? entry.id : null;
+    state.submittedMadeBoard = madeBoard;
+    state.submittedRank = madeBoard ? editionRankIdx + 1 : null;
+    state.boardTab = state.edition;
+
+    if (madeBoard) playCorrectSound();
+    renderResultContent();
+  }
+
+  function renderLeaderboardInnerHtml(tab, highlightId = null) {
+    const entries = getBoardEntries(tab);
+    const totalSaved = loadLeaderboard().zhuyin.length + loadLeaderboard().advanced.length;
+    const tabs = [
+      { id: "all", label: "全部 Top 10" },
+      { id: "zhuyin", label: "注音輕鬆版" },
+      { id: "advanced", label: "正常進階版" }
+    ];
+
+    const rowsHtml = entries.length
+      ? `<div class="lb-list" role="list">
+          ${entries
+            .map((item, idx) => {
+              const rankNum = idx + 1;
+              const rankClass =
+                rankNum === 1 ? "rank-gold" : rankNum === 2 ? "rank-silver" : rankNum === 3 ? "rank-bronze" : "";
+              const isNew = highlightId && item.id === highlightId;
+              const edTag = item.edition === "zhuyin" ? "注音版" : "進階版";
+              const modeTag = MODE_SHORT_LABELS[item.mode] || "自然挑戰";
+              return `
+                <div class="lb-row ${rankClass} ${isNew ? "is-new-hero" : ""}" role="listitem">
+                  <span class="lb-rank">${String(rankNum).padStart(2, "0")}</span>
+                  <div class="lb-player">
+                    <div class="lb-name-line">
+                      <strong class="lb-name">${esc(item.name)}</strong>
+                      ${isNew ? `<span class="lb-new-pill">NEW</span>` : ""}
+                    </div>
+                    <div class="lb-meta">
+                      <span class="lb-ed-tag ${item.edition === "advanced" ? "is-hard" : ""}">${esc(edTag)}</span>
+                      <span>${esc(modeTag)}</span>
+                      <span>答對 ${item.correctCount}/${item.total}（${item.accuracy}%）</span>
+                    </div>
+                  </div>
+                  <div class="lb-score-col">
+                    <strong class="lb-score">${item.score}<span>PTS</span></strong>
+                    <span class="lb-date">${esc(item.dateStr || "")}</span>
+                  </div>
+                </div>`;
+            })
+            .join("")}
+        </div>`
+      : `<div class="lb-empty">
+          <div class="lb-empty-num">TOP 10</div>
+          <p>這個分類還沒有英雄留名！完成一局挑戰，搶下第一位冠軍寶座吧。</p>
+        </div>`;
+
+    return `
+      <div class="lb-header">
+        <div>
+          <div class="lb-kicker">HALL OF FAME · TOP 10</div>
+          <h3 class="lb-title">自然探險英雄榜（前 10 名）</h3>
+        </div>
+        <div class="lb-controls">
+          <div class="lb-tabs" role="tablist" aria-label="切換英雄榜版本">
+            ${tabs
+              .map(
+                (t) => `
+                  <button type="button" class="lb-tab-btn ${tab === t.id ? "active" : ""}" data-lb-tab="${t.id}" role="tab" aria-selected="${tab === t.id}">
+                    ${esc(t.label)}
+                  </button>`
+              )
+              .join("")}
+          </div>
+          ${
+            totalSaved > 0
+              ? `<button type="button" class="lb-clear-btn" id="btn-clear-leaderboard" title="清除這台裝置上的英雄榜紀錄">清空紀錄</button>`
+              : ""
+          }
+        </div>
+      </div>
+      ${rowsHtml}
+      <div class="lb-footnote">紀錄儲存在本機瀏覽器中，同一台電腦或平板上的家人與同學可輪流挑戰搶攻前 10 名。</div>
+    `;
+  }
+
   function getExplorerRank(accuracy) {
     if (accuracy >= 90) {
       return {
@@ -687,6 +884,11 @@ window.EcologyApp.boot("quiz", (store) => {
     }
 
     syncSoundButtons();
+
+    const lobbyBoardEl = document.getElementById("quiz-lobby-leaderboard");
+    if (lobbyBoardEl) {
+      lobbyBoardEl.innerHTML = renderLeaderboardInnerHtml(state.boardTab, null);
+    }
   }
 
   // ---------- Stage Switching ----------
@@ -711,6 +913,11 @@ window.EcologyApp.boot("quiz", (store) => {
     state.answered = false;
     state.hintShown = false;
     state.history = [];
+    state.scoreSubmitted = false;
+    state.submittedEntryId = null;
+    state.submittedRank = null;
+    state.submittedMadeBoard = false;
+    state.submittedName = "";
 
     syncZhuyinBodyClass();
     showStage("stage");
@@ -990,19 +1197,79 @@ window.EcologyApp.boot("quiz", (store) => {
     }
   }
 
-  // ---------- Render Result Certificate ----------
+  // ---------- Render Result Certificate & Hall of Fame ----------
   function renderResult() {
     const total = state.questions.length;
     const accuracy = Math.round((state.correctCount / total) * 100);
-    const rank = getExplorerRank(accuracy);
     saveRecord(accuracy, state.bestStreak);
     playFanfareSound();
+    state.boardTab = state.edition;
 
     showStage("result");
+    renderResultContent();
+
+    const nameInput = document.getElementById("hero-name-input");
+    if (nameInput && !nameInput.value) {
+      nameInput.focus();
+    }
+  }
+
+  function renderResultContent() {
+    const total = state.questions.length;
+    const accuracy = total ? Math.round((state.correctCount / total) * 100) : 0;
+    const rank = getExplorerRank(accuracy);
 
     const edRibbon = isZhuyin()
       ? "FIELD EXPLORER CREDENTIAL · 注音輕鬆版"
       : "FIELD EXPLORER CREDENTIAL · 進階挑戰版";
+    const edShort = isZhuyin() ? "注音輕鬆版" : "正常進階版";
+    const preview = previewHeroRank(state.edition, state.score, accuracy, state.bestStreak);
+    const savedName = loadLastPlayerName();
+
+    let submitSectionHtml = "";
+    if (!state.scoreSubmitted) {
+      const promptText = preview.qualifies
+        ? `太棒了！你的 <strong>${state.score} 分</strong> 可以登上「${edShort}」英雄榜 <strong>第 ${preview.rank} 名</strong>，快留下名字記錄戰績！`
+        : `目前「${edShort}」前 10 名門檻為 <strong>${preview.minScore} 分</strong>，再挑戰一次就能擠進榜單喔！`;
+
+      submitSectionHtml = `
+        <div class="journal-card quiz-submit-box">
+          <div class="qsb-header">
+            <span class="qsb-kicker">RECORD YOUR SCORE · 英雄榜留名</span>
+            <p class="qsb-prompt">${promptText}</p>
+          </div>
+          ${
+            preview.qualifies
+              ? `<form class="qsb-form" id="hero-submit-form">
+                  <input
+                    type="text"
+                    id="hero-name-input"
+                    class="qsb-input"
+                    maxlength="12"
+                    placeholder="輸入探險家名字或暱稱（最多 12 字）"
+                    value="${esc(savedName)}"
+                    autocomplete="nickname"
+                    required
+                  />
+                  <button type="submit" class="btn btn-signal qsb-submit-btn">
+                    登錄分數到英雄榜 →
+                  </button>
+                </form>`
+              : `<div class="qsb-miss-note">本局得分 ${state.score} 分未超過目前第 10 名（${preview.minScore} 分），按下上方「再玩一局」繼續衝刺！</div>`
+          }
+        </div>`;
+    } else {
+      const doneMsg = state.submittedMadeBoard
+        ? `已為「<strong>${esc(state.submittedName)}</strong>」登錄 <strong>${state.score} 分</strong>，正式名列「${edShort}」英雄榜 <strong>第 ${state.submittedRank} 名</strong>！`
+        : `已收到「${esc(state.submittedName)}」的成績，差一點點就能進入前 10 名，再挑戰一次吧！`;
+      submitSectionHtml = `
+        <div class="journal-card quiz-submit-box is-submitted">
+          <div class="qsb-done-row">
+            <span class="qsb-done-badge">✓ RECORDED</span>
+            <p class="qsb-prompt">${doneMsg}</p>
+          </div>
+        </div>`;
+    }
 
     document.getElementById("quiz-result").innerHTML = `
       <div class="journal-card quiz-cert-card">
@@ -1038,6 +1305,12 @@ window.EcologyApp.boot("quiz", (store) => {
             更換玩法或版本
           </button>
         </div>
+      </div>
+
+      ${submitSectionHtml}
+
+      <div class="journal-card quiz-leaderboard-panel" id="quiz-result-leaderboard">
+        ${renderLeaderboardInnerHtml(state.boardTab, state.submittedEntryId)}
       </div>
 
       <div class="journal-card quiz-review-panel">
@@ -1084,7 +1357,44 @@ window.EcologyApp.boot("quiz", (store) => {
     renderLobby();
   });
 
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "hero-submit-form") {
+      e.preventDefault();
+      const input = document.getElementById("hero-name-input");
+      submitHeroScore(input ? input.value : "");
+    }
+  });
+
   document.addEventListener("click", (e) => {
+    const lbTabBtn = e.target.closest("[data-lb-tab]");
+    if (lbTabBtn) {
+      state.boardTab = lbTabBtn.dataset.lbTab;
+      const lobbyBoard = document.getElementById("quiz-lobby-leaderboard");
+      if (lobbyBoard && !document.getElementById("quiz-lobby").classList.contains("hidden")) {
+        lobbyBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, null);
+      }
+      const resBoard = document.getElementById("quiz-result-leaderboard");
+      if (resBoard && !document.getElementById("quiz-result").classList.contains("hidden")) {
+        resBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, state.submittedEntryId);
+      }
+      return;
+    }
+
+    if (e.target.closest("#btn-clear-leaderboard")) {
+      if (window.confirm("確定要清空這台裝置上的所有英雄榜紀錄嗎？")) {
+        saveLeaderboard({ zhuyin: [], advanced: [] });
+        state.submittedEntryId = null;
+        const lobbyBoard = document.getElementById("quiz-lobby-leaderboard");
+        if (lobbyBoard && !document.getElementById("quiz-lobby").classList.contains("hidden")) {
+          lobbyBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, null);
+        }
+        const resBoard = document.getElementById("quiz-result-leaderboard");
+        if (resBoard && !document.getElementById("quiz-result").classList.contains("hidden")) {
+          resBoard.innerHTML = renderLeaderboardInnerHtml(state.boardTab, null);
+        }
+      }
+      return;
+    }
     const speakBtn = e.target.closest("[data-speak-text]");
     if (speakBtn) {
       e.stopPropagation();
