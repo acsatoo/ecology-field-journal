@@ -733,9 +733,9 @@ window.EcologyApp.boot("quiz", (store) => {
         const madeBoard = Boolean(data.madeBoard);
         state.scoreSubmitted = true;
         state.submittedName = cleanName;
-        state.submittedEntryId = madeBoard ? entry.id : null;
+        state.submittedEntryId = madeBoard ? (data.entryId || entry.id) : null;
         state.submittedMadeBoard = madeBoard;
-        state.submittedRank = madeBoard ? data.rank : null;
+        state.submittedRank = madeBoard ? Number(data.rank) || null : null;
         state.boardTab = state.edition;
         if (madeBoard) playCorrectSound();
       } catch (_) {
@@ -785,6 +785,10 @@ window.EcologyApp.boot("quiz", (store) => {
               const isNew = highlightId && item.id === highlightId;
               const edTag = item.edition === "zhuyin" ? "注音版" : "進階版";
               const modeTag = MODE_SHORT_LABELS[item.mode] || "自然挑戰";
+              const safeCorrect = Number(item.correctCount) || 0;
+              const safeTotal = Number(item.total) || 0;
+              const safeAcc = Number(item.accuracy) || 0;
+              const safeScore = Number(item.score) || 0;
               return `
                 <div class="lb-row ${rankClass} ${isNew ? "is-new-hero" : ""}" role="listitem">
                   <span class="lb-rank">${String(rankNum).padStart(2, "0")}</span>
@@ -796,11 +800,11 @@ window.EcologyApp.boot("quiz", (store) => {
                     <div class="lb-meta">
                       <span class="lb-ed-tag ${item.edition === "advanced" ? "is-hard" : ""}">${esc(edTag)}</span>
                       <span>${esc(modeTag)}</span>
-                      <span>答對 ${item.correctCount}/${item.total}（${item.accuracy}%）</span>
+                      <span>答對 ${safeCorrect}/${safeTotal}（${safeAcc}%）</span>
                     </div>
                   </div>
                   <div class="lb-score-col">
-                    <strong class="lb-score">${item.score}<span>PTS</span></strong>
+                    <strong class="lb-score">${safeScore}<span>PTS</span></strong>
                     <span class="lb-date">${esc(formatHeroDate(item))}</span>
                   </div>
                 </div>`;
