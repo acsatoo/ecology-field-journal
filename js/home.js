@@ -11,12 +11,36 @@ window.EcologyApp.boot("home", (store) => {
 
   const latest = store.lessons[0];
 
-  // 1. Full-Bleed 3-Slide Cinema Hero
+  // 1. Right-Anchored Editorial Cinema Hero with Per-Slide Harmonized Ambient Tone
   const heroCandidates = [
-    { id: "euphaea-formosa", tag: "台灣特有種 · 坪林北勢溪" },
-    { id: "nuphar-shimadae", tag: "國家極危 · 台灣特有種" },
-    { id: "histia-flabellicornis", tag: "日間警戒色斑蛾 · 合興車站" },
-    { id: "trithemis-aurora", tag: "冬日埤塘 · 寶山小西湖" }
+    {
+      id: "euphaea-formosa",
+      tag: "台灣特有種 · 坪林北勢溪",
+      toneRgb: "16, 23, 18",
+      glowRgb: "64, 48, 24",
+      pos: "55% 44%"
+    },
+    {
+      id: "nuphar-shimadae",
+      tag: "國家極危 · 台灣特有種",
+      toneRgb: "15, 24, 17",
+      glowRgb: "54, 62, 24",
+      pos: "50% 34%"
+    },
+    {
+      id: "histia-flabellicornis",
+      tag: "日間警戒色斑蛾 · 合興車站",
+      toneRgb: "13, 20, 22",
+      glowRgb: "24, 46, 50",
+      pos: "52% 45%"
+    },
+    {
+      id: "trithemis-aurora",
+      tag: "冬日埤塘 · 寶山小西湖",
+      toneRgb: "19, 17, 20",
+      glowRgb: "62, 34, 42",
+      pos: "52% 45%"
+    }
   ];
 
   const slides = heroCandidates
@@ -27,19 +51,30 @@ window.EcologyApp.boot("home", (store) => {
         id: sp.id,
         name: sp.name.split("（")[0],
         tag: c.tag,
+        toneRgb: c.toneRgb,
+        glowRgb: c.glowRgb,
+        pos: c.pos || "center center",
         image: sp.photos[0].full || sp.photos[0].thumb
       };
     })
     .filter(Boolean)
     .slice(0, 3);
 
+  const heroEl = document.getElementById("cinema-hero");
   const backdropEl = document.getElementById("cinema-backdrop");
   const switcherEl = document.getElementById("cinema-switcher");
   let activeSlide = 0;
   let slideTimer = null;
 
+  function applySlideTone(slide) {
+    if (!heroEl || !slide) return;
+    heroEl.style.setProperty("--hero-tone-rgb", slide.toneRgb);
+    heroEl.style.setProperty("--hero-glow-rgb", slide.glowRgb);
+  }
+
   function setHeroSlide(idx) {
     activeSlide = idx % slides.length;
+    applySlideTone(slides[activeSlide]);
     backdropEl.querySelectorAll(".cinema-slide").forEach((el, i) => {
       el.classList.toggle("active", i === activeSlide);
     });
@@ -50,10 +85,12 @@ window.EcologyApp.boot("home", (store) => {
   }
 
   if (slides.length) {
+    applySlideTone(slides[0]);
+
     backdropEl.innerHTML = slides
       .map(
         (s, i) =>
-          `<div class="cinema-slide ${i === 0 ? "active" : ""}" style="background-image: url('${esc(s.image)}');" role="img" aria-label="${esc(s.name)}"></div>`
+          `<div class="cinema-slide ${i === 0 ? "active" : ""}" style="background-image: url('${esc(s.image)}'); background-position: ${esc(s.pos)};" role="img" aria-label="${esc(s.name)}"></div>`
       )
       .join("");
 
