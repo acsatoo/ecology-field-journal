@@ -428,61 +428,49 @@ button {
   gap: 12px;
 }
 
-/* Bottom-Right Rivian-Style Slide Switcher */
-.cinema-switcher {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
+/* Bottom-Right Embedded Editorial Photo Caption (button-free, floating over photo) */
+.cinema-caption {
+  align-self: flex-end;
+  max-width: 310px;
+  padding: 2px 14px 2px 0;
+  border-right: 2px solid rgba(232, 119, 34, 0.85);
+  text-align: right;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.cinema-slide-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(14, 20, 17, 0.56);
-  backdrop-filter: blur(10px);
-  color: var(--ink-on-dark-muted);
-  text-align: left;
-  transition: all 0.2s;
+.cinema-caption.is-swapping {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
-.cinema-slide-btn:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #fff;
-}
-
-.cinema-slide-btn.active {
-  border-color: var(--accent-signal);
-  background: rgba(14, 20, 17, 0.85);
-  color: #fff;
-}
-
-.cs-num {
+.cc-kicker {
   font-family: var(--font-tech);
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: var(--accent-signal);
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(244, 243, 238, 0.82);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+  margin-bottom: 4px;
 }
 
-.cs-meta {
-  display: flex;
-  flex-direction: column;
+.cc-name {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
   line-height: 1.25;
 }
 
-.cs-name {
-  font-weight: 700;
-  font-size: 0.86rem;
-}
-
-.cs-tag {
-  font-size: 0.7rem;
-  color: var(--ink-on-dark-faint);
+.cc-note {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(244, 243, 238, 0.78);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.78);
 }
 
 /* Anchored Telemetry Spec Bar (Automotive Specs) */
@@ -4576,17 +4564,23 @@ button {
   .cinema-inner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 180px 0 32px;
+    padding: 196px 0 32px;
   }
 
-  .cinema-switcher {
-    flex-direction: row;
-    width: 100%;
-    overflow-x: auto;
+  .cinema-caption {
+    position: absolute;
+    top: 22px;
+    right: 20px;
+    max-width: calc(100% - 40px);
+    padding: 2px 12px 2px 0;
   }
 
-  .cinema-slide-btn {
-    flex: 1 0 160px;
+  .cc-name {
+    font-size: 1.02rem;
+  }
+
+  .cc-note {
+    display: none;
   }
 
   .telemetry-grid {

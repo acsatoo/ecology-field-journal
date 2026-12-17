@@ -11,60 +11,152 @@ window.EcologyApp.boot("home", (store) => {
 
   const latest = store.lessons[0];
 
-  // 1. Right-Anchored Editorial Cinema Hero with Per-Slide Harmonized Ambient Tone
+  // 1. Right-Anchored Editorial Cinema Hero — 10 Curated Text-Free Macro Photographs
+  // Explicitly bound to visually verified clean horizontal frames (zero text overlays / zero hands)
   const heroCandidates = [
     {
+      lessonId: "2026-07-pinglin",
       id: "euphaea-formosa",
+      photoIndex: 0,
       tag: "台灣特有種 · 坪林北勢溪",
-      toneRgb: "16, 23, 18",
-      glowRgb: "64, 48, 24",
-      pos: "55% 44%"
+      note: "停棲於北勢溪石上的台灣特有種雄蟲",
+      toneRgb: "17, 23, 22",
+      glowRgb: "74, 58, 34",
+      pos: "54% 46%"
     },
     {
+      lessonId: "2026-09-yzu",
       id: "nuphar-shimadae",
-      tag: "國家極危 · 台灣特有種",
-      toneRgb: "15, 24, 17",
-      glowRgb: "54, 62, 24",
-      pos: "50% 34%"
+      photoIndex: 2,
+      tag: "國家極危 · 台灣特有種 · 元智大學",
+      note: "浮葉池畔綻放的金黃水蓮花",
+      toneRgb: "14, 24, 17",
+      glowRgb: "64, 70, 24",
+      pos: "50% 50%"
     },
     {
-      id: "histia-flabellicornis",
-      tag: "日間警戒色斑蛾 · 合興車站",
-      toneRgb: "13, 20, 22",
-      glowRgb: "24, 46, 50",
-      pos: "52% 45%"
+      lessonId: "2026-07-pinglin",
+      id: "tirumala-septentrionis",
+      photoIndex: 0,
+      tag: "溪畔訪花 · 坪林北勢溪",
+      note: "點綴青藍斑紋的蝴蝶輕落野花枝頭",
+      toneRgb: "22, 28, 17",
+      glowRgb: "76, 86, 40",
+      pos: "58% 48%"
     },
     {
+      lessonId: "2026-12-baoshan",
       id: "trithemis-aurora",
+      photoIndex: 0,
       tag: "冬日埤塘 · 寶山小西湖",
-      toneRgb: "19, 17, 20",
-      glowRgb: "62, 34, 42",
-      pos: "52% 45%"
+      note: "在靜謐水岸蘆葦上歇腳的紫紅蜻蜓",
+      toneRgb: "24, 25, 20",
+      glowRgb: "82, 42, 54",
+      pos: "50% 45%"
+    },
+    {
+      lessonId: "2026-10-hexing",
+      id: "histia-flabellicornis",
+      photoIndex: 0,
+      tag: "日間警戒色斑蛾 · 合興車站",
+      note: "披著紅黑絲絨翅紋、白天活動的美麗斑蛾",
+      toneRgb: "18, 24, 15",
+      glowRgb: "76, 46, 28",
+      pos: "46% 42%"
+    },
+    {
+      lessonId: "2026-11-taoyuan",
+      id: "daimio-tethys",
+      photoIndex: 0,
+      tag: "翠葉停棲 · 桃園孔廟",
+      note: "墨褐翅面鑲嵌一道純白腰帶的玉帶弄蝶",
+      toneRgb: "13, 27, 16",
+      glowRgb: "40, 82, 36",
+      pos: "44% 46%"
+    },
+    {
+      lessonId: "2026-11-taoyuan",
+      id: "argiope-aetheroides",
+      photoIndex: 0,
+      tag: "銀絲幾何美學 · 桃園孔廟",
+      note: "在圓網中央以 X 字姿態守候的中形金蛛",
+      toneRgb: "28, 20, 18",
+      glowRgb: "84, 54, 44",
+      pos: "46% 48%"
+    },
+    {
+      lessonId: "2026-12-baoshan",
+      id: "sphenomorphus-indicus",
+      photoIndex: 0,
+      tag: "林下日光浴 · 寶山小西湖",
+      note: "鱗片閃耀古銅光澤的台灣常見林地蜓蜥",
+      toneRgb: "22, 21, 20",
+      glowRgb: "76, 62, 44",
+      pos: "56% 42%"
+    },
+    {
+      lessonId: "2026-12-baoshan",
+      id: "camellia-japonica",
+      photoIndex: 0,
+      tag: "冬日綻放 · 寶山小西湖",
+      note: "深綠濃葉間層疊盛開的粉紅山茶花",
+      toneRgb: "14, 24, 17",
+      glowRgb: "86, 44, 58",
+      pos: "54% 48%"
+    },
+    {
+      lessonId: "2024-12-daxi",
+      id: "leucauge-magnifica",
+      photoIndex: 0,
+      tag: "林間銀絲 · 大溪生態課",
+      note: "懸掛於翠綠林影中的金屬光澤大銀腹蛛",
+      toneRgb: "19, 27, 17",
+      glowRgb: "64, 82, 42",
+      pos: "46% 48%"
     }
   ];
 
+  function resolveHeroPhoto(c) {
+    const lesson = store.lessons.find((l) => l.id === c.lessonId);
+    const obs = lesson?.observations?.find((o) => o.id === c.id);
+    const photo = obs?.photos?.[c.photoIndex ?? 0];
+    if (photo) {
+      return {
+        name: (obs.name || "").split("（")[0],
+        image: photo.full || photo.thumb
+      };
+    }
+    const sp = store.speciesMap[c.id];
+    const fallback = sp?.photos?.[0];
+    if (!fallback) return null;
+    return {
+      name: sp.name.split("（")[0],
+      image: fallback.full || fallback.thumb
+    };
+  }
+
   const slides = heroCandidates
     .map((c) => {
-      const sp = store.speciesMap[c.id];
-      if (!sp?.photos?.[0]) return null;
+      const resolved = resolveHeroPhoto(c);
+      if (!resolved?.image) return null;
       return {
-        id: sp.id,
-        name: sp.name.split("（")[0],
+        id: c.id,
+        name: resolved.name,
         tag: c.tag,
+        note: c.note,
         toneRgb: c.toneRgb,
         glowRgb: c.glowRgb,
         pos: c.pos || "center center",
-        image: sp.photos[0].full || sp.photos[0].thumb
+        image: resolved.image
       };
     })
-    .filter(Boolean)
-    .slice(0, 3);
+    .filter(Boolean);
 
   const heroEl = document.getElementById("cinema-hero");
   const backdropEl = document.getElementById("cinema-backdrop");
-  const switcherEl = document.getElementById("cinema-switcher");
+  const captionEl = document.getElementById("cinema-caption");
+  const loadedSlides = new Set();
   let activeSlide = 0;
-  let slideTimer = null;
 
   function applySlideTone(slide) {
     if (!heroEl || !slide) return;
@@ -72,16 +164,41 @@ window.EcologyApp.boot("home", (store) => {
     heroEl.style.setProperty("--hero-glow-rgb", slide.glowRgb);
   }
 
+  function ensureSlideLoaded(idx) {
+    const norm = ((idx % slides.length) + slides.length) % slides.length;
+    if (loadedSlides.has(norm)) return;
+    const el = backdropEl.querySelector(`.cinema-slide[data-idx="${norm}"]`);
+    if (el) {
+      el.style.backgroundImage = `url('${slides[norm].image}')`;
+      loadedSlides.add(norm);
+    }
+  }
+
+  function renderCaption(idx) {
+    if (!captionEl) return;
+    const s = slides[idx];
+    const num = String(idx + 1).padStart(2, "0");
+    const total = String(slides.length).padStart(2, "0");
+    captionEl.classList.add("is-swapping");
+    window.setTimeout(() => {
+      captionEl.innerHTML = `
+        <div class="cc-kicker">${num} / ${total} · ${esc(s.tag)}</div>
+        <div class="cc-name">${esc(s.name)}</div>
+        <div class="cc-note">${esc(s.note)}</div>
+      `;
+      captionEl.classList.remove("is-swapping");
+    }, 180);
+  }
+
   function setHeroSlide(idx) {
     activeSlide = idx % slides.length;
+    ensureSlideLoaded(activeSlide);
+    ensureSlideLoaded(activeSlide + 1);
     applySlideTone(slides[activeSlide]);
     backdropEl.querySelectorAll(".cinema-slide").forEach((el, i) => {
       el.classList.toggle("active", i === activeSlide);
     });
-    switcherEl.querySelectorAll(".cinema-slide-btn").forEach((btn, i) => {
-      btn.classList.toggle("active", i === activeSlide);
-      btn.setAttribute("aria-pressed", String(i === activeSlide));
-    });
+    renderCaption(activeSlide);
   }
 
   if (slides.length) {
@@ -90,32 +207,25 @@ window.EcologyApp.boot("home", (store) => {
     backdropEl.innerHTML = slides
       .map(
         (s, i) =>
-          `<div class="cinema-slide ${i === 0 ? "active" : ""}" style="background-image: url('${esc(s.image)}'); background-position: ${esc(s.pos)};" role="img" aria-label="${esc(s.name)}"></div>`
+          `<div class="cinema-slide ${i === 0 ? "active" : ""}" data-idx="${i}" style="background-position: ${esc(s.pos)};" role="img" aria-label="${esc(s.name)}"></div>`
       )
       .join("");
 
-    switcherEl.innerHTML = slides
-      .map(
-        (s, i) => `
-          <button type="button" class="cinema-slide-btn ${i === 0 ? "active" : ""}" data-hero-slide="${i}" aria-pressed="${i === 0}">
-            <span class="cs-num">0${i + 1}</span>
-            <span class="cs-meta">
-              <span class="cs-name">${esc(s.name)}</span>
-              <span class="cs-tag">${esc(s.tag)}</span>
-            </span>
-          </button>`
-      )
-      .join("");
+    // Load first two frames immediately; remaining frames preload one step ahead
+    ensureSlideLoaded(0);
+    ensureSlideLoaded(1);
 
-    switcherEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-hero-slide]");
-      if (!btn) return;
-      setHeroSlide(Number(btn.dataset.heroSlide));
-      if (slideTimer) clearInterval(slideTimer);
-      slideTimer = setInterval(() => setHeroSlide(activeSlide + 1), 6500);
-    });
+    if (captionEl) {
+      const s = slides[0];
+      const total = String(slides.length).padStart(2, "0");
+      captionEl.innerHTML = `
+        <div class="cc-kicker">01 / ${total} · ${esc(s.tag)}</div>
+        <div class="cc-name">${esc(s.name)}</div>
+        <div class="cc-note">${esc(s.note)}</div>
+      `;
+    }
 
-    slideTimer = setInterval(() => setHeroSlide(activeSlide + 1), 6500);
+    setInterval(() => setHeroSlide(activeSlide + 1), 5400);
   }
 
   document.getElementById("hero-title").textContent = store.site.title;
